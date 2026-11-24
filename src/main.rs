@@ -1,4 +1,5 @@
 use csdiy_eocs::computer::{SCREEN_HEIGHT, SCREEN_WIDTH, Screen, ScreenWindow};
+use font8x8::{BASIC_FONTS, UnicodeFonts};
 use std::time::Duration;
 
 fn main() -> Result<(), minifb::Error> {
@@ -15,25 +16,34 @@ fn main() -> Result<(), minifb::Error> {
 }
 
 fn draw_text(screen: &mut Screen, text: &str) {
-    let scale = 5;
-    let text_width = text
-        .chars()
-        .map(|character| if character == ' ' { 4 } else { 6 })
+    let scale = 3;
+    let characters: Vec<char> = text.chars().collect();
+    if characters.is_empty() {
+        return;
+    }
+
+    let text_width = characters
+        .iter()
+        .map(|character| if *character == ' ' { 5 } else { 9 })
         .sum::<usize>()
         * scale
         - scale;
     let mut x = (SCREEN_WIDTH - text_width) / 2;
-    let y = (SCREEN_HEIGHT - 7 * scale) / 2;
+    let y = (SCREEN_HEIGHT - 8 * scale) / 2;
 
-    for character in text.chars() {
+    for character in characters {
         if character == ' ' {
-            x += 4 * scale;
+            x += 5 * scale;
             continue;
         }
 
-        for (row, glyph_row) in glyph(character).iter().enumerate() {
-            for (column, pixel) in glyph_row.chars().enumerate() {
-                if pixel == '1' {
+        let glyph = BASIC_FONTS
+            .get(character)
+            .expect("welcome text must use characters supported by BASIC_FONTS");
+
+        for (row, pixel_row) in glyph.iter().enumerate() {
+            for column in 0..8 {
+                if *pixel_row & (1u8 << column) != 0 {
                     for dy in 0..scale {
                         for dx in 0..scale {
                             screen.set_pixel(x + column * scale + dx, y + row * scale + dy, true);
@@ -43,42 +53,6 @@ fn draw_text(screen: &mut Screen, text: &str) {
             }
         }
 
-        x += 6 * scale;
-    }
-}
-
-fn glyph(character: char) -> [&'static str; 7] {
-    match character {
-        'W' => [
-            "10001", "10001", "10001", "10101", "10101", "10101", "01010",
-        ],
-        'e' => [
-            "00000", "00000", "01110", "10001", "11111", "10000", "01111",
-        ],
-        'l' => [
-            "01000", "01000", "01000", "01000", "01000", "01000", "01110",
-        ],
-        'c' => [
-            "00000", "00000", "01111", "10000", "10000", "10000", "01111",
-        ],
-        'o' => [
-            "00000", "00000", "01110", "10001", "10001", "10001", "01110",
-        ],
-        'm' => [
-            "00000", "00000", "11010", "10101", "10101", "10101", "10101",
-        ],
-        't' => [
-            "00100", "00100", "11111", "00100", "00100", "00101", "00010",
-        ],
-        'H' => [
-            "10001", "10001", "10001", "11111", "10001", "10001", "10001",
-        ],
-        'a' => [
-            "00000", "00000", "01110", "00001", "01111", "10001", "01111",
-        ],
-        'k' => [
-            "10000", "10000", "10010", "10100", "11000", "10100", "10010",
-        ],
-        _ => ["00000"; 7],
+        x += 9 * scale;
     }
 }
