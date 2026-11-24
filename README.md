@@ -44,3 +44,21 @@ Assembler is implemented in `assembler.rs`
 ## Chapter 7 & 8 - Virtual Machine
 
 ## Chapter 9 - Jack Language
+
+## Run a Hack assembly program
+
+Run the default checkerboard example:
+
+```sh
+cargo run
+```
+
+To load another assembly file, pass its path after `--`:
+
+```sh
+cargo run -- examples/FillScreen.asm
+cargo run -- examples/seven_plus_five.asm
+```
+
+The simulator assembles the file, runs it, and displays its Hack screen until
+the window is closed.
