@@ -589,7 +589,7 @@
 //!     <br><br>
 //!     <code>String</code> constants are enclosed within two quote("") characters and may contain any character except
 //!     <code>newline</code> or <code>double-quote</code>. (These characters are supplied by the functions <code>String.newLine()</code><br>
-//!     and <code>String.doubleQuote()</code> from the standard library.) 
+//!     and <code>String.doubleQuote()</code> from the standard library.)
 //!     <br><br>
 //!     <code>Boolean</code> constants can be <code>true</code> or <code>false</code>
 //!     <br><br>
@@ -605,54 +605,54 @@
 //! </tr>
 //! </tbody>
 //! </table>
-//! 
+//!
 //! ### Program Structure
-//! 
+//!
 //! The basic programming unit in Jack is a `class`. Each class resides in a separate file and can be compiled separately. Class
 //! declarations have the following format:
-//! 
+//!
 //! ````text
 //! class name {
 //!     Field and static variable declarations // Must precede subroutine declarations.
 //!     Subroutine declarations // Constructor, method, and function declaration
 //! }
 //! ````
-//! 
+//!
 //! All subroutine declarations have the following format:
-//! 
+//!
 //! ````text
 //! subroutine type name (pararmeter-list) {
 //!    local variable declarations
 //!    statements
 //! }
 //! ````
-//! 
+//!
 //! A subroutine can be either **constructor**, **method**, or **function**. Each must have a `name` and a `type`. If a subroutine
 //! returns no value, the type is declared as `void`
-//! 
+//!
 //! As in Java, a Jack program is a collection of one or more classes. One class must be named `Main`, and this class must include
 //! at least one function named `main`. When instructed to execute a Jack program that resides in some directory, the Jack runtime
 //! environment automatically start running the `Main.main` function.
-//! 
+//!
 //! ### Variables
-//! 
+//!
 //! Variables in Jack must be explicitly declared before they are used. There are foud kinds of variable: `field`, `static`, `local`,
 //! and `parameter`, each with its own scope. Variable must be typed.
-//! 
-//! Data Types: `primitive` data type(`int, char, boolean`) or `object` type. 
-//! 
+//!
+//! Data Types: `primitive` data type(`int, char, boolean`) or `object` type.
+//!
 //! - Primitive Types:
 //!   - `int`: 16-bit 2's complement
-//!   - `boolean`: `false` or `true` 
+//!   - `boolean`: `false` or `true`
 //!   - `char`: unicode character
-//! 
+//!
 //! - Object Types:
 //!   - Each class defines an object type.
 //!   - Declaration of an object variable only causes creation of a reference variable(pointer)
 //!   - Memory for storing the object itself is allocated later, if and when a constructor is called
 //!   - Two built-in object types: `Array` and `String`.
-//! 
+//!
 //! - Type Conversion
-//! 
+//!
 //! - Operator Priority and Order of Evaluation
-//! Operator priority is **not** defined by Jack language, except that expressions in parentheses are evaluated first.
+//!   Operator priority is **not** defined by Jack language, except that expressions in parentheses are evaluated first.

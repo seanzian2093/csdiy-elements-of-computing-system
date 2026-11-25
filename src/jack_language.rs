@@ -20,6 +20,9 @@
 //! human-readable message. This boundary covers Jack-to-VM compilation; it does not
 //! translate VM commands into Hack assembly or provide the Jack standard library.
 //!
+//! The [`tokenizer`] module exposes [`tokenizer::tokenize`] for converting one Jack
+//! source string into located tokens.
+//!
 //! ### Lexical elements
 //!
 //! Whitespace separates tokens but is otherwise ignored. The following comments are
@@ -239,6 +242,10 @@
 //! Compilers may emit calls to these routines, but executing the resulting VM program
 //! requires the corresponding library implementation.
 
+// This the standard Rust layout for the declaration `pub mod tokenizer`, inside file `jack_language.rs`.
+// Rust looks for child modules of that file in `src/jack_language/``, so it finds `tokenizer.rs`.
+pub mod tokenizer;
+
 /// An error encountered while compiling Jack source.
 ///
 /// `line` and `column` are 1-based positions in the source file.
@@ -262,11 +269,7 @@ impl CompileError {
 
 impl std::fmt::Display for CompileError {
     fn fmt(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
-        write!(
-            formatter,
-            "{}:{}: {}",
-            self.line, self.column, self.message
-        )
+        write!(formatter, "{}:{}: {}", self.line, self.column, self.message)
     }
 }
 

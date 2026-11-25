@@ -339,7 +339,8 @@ impl Memory {
 
         assert!(
             index <= KEYBOARD_ADDRESS,
-            "Hack memory address {index} is out of range; highest valid address is {KEYBOARD_ADDRESS}"
+            // "Hack memory address {index} is out of range; highest valid address is {KEYBOARD_ADDRESS}"
+            "Hack memory address is out of range"
         );
     }
 

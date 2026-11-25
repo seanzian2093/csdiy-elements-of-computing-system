@@ -25,7 +25,7 @@ The compiler should handle the Jack language, report understandable source error
 - Track source locations on tokens for later diagnostics.
 - Reject invalid characters, unterminated comments or strings, and out-of-range integer constants.
 
-**Complete when:** Tests cover each token type, comments, whitespace, and malformed input.
+**Complete:** `jack_language::tokenizer::tokenize` returns located tokens and reports lexical errors using `CompileError`. Focused unit tests cover token categories, comments, whitespace, positions, and malformed input.
 
 ### 3. Parse Jack source
 
