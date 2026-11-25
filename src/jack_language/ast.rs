@@ -1,9 +1,17 @@
 /// A Jack class and its declarations.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Class {
-    pub name: String,
+    pub name: Identifier,
     pub class_variables: Vec<ClassVariableDeclaration>,
     pub subroutines: Vec<SubroutineDeclaration>,
+}
+
+/// An identifier and its 1-based location in the source.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct Identifier {
+    pub name: String,
+    pub line: usize,
+    pub column: usize,
 }
 
 /// Whether a class-level variable is shared or belongs to each object.
@@ -18,7 +26,7 @@ pub enum ClassVariableKind {
 pub struct ClassVariableDeclaration {
     pub kind: ClassVariableKind,
     pub var_type: Type,
-    pub names: Vec<String>,
+    pub names: Vec<Identifier>,
 }
 
 /// A Jack type.
@@ -36,7 +44,7 @@ pub enum Type {
 pub struct SubroutineDeclaration {
     pub kind: SubroutineKind,
     pub return_type: Type,
-    pub name: String,
+    pub name: Identifier,
     pub parameters: Vec<Parameter>,
     pub body: SubroutineBody,
 }
@@ -53,14 +61,14 @@ pub enum SubroutineKind {
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Parameter {
     pub var_type: Type,
-    pub name: String,
+    pub name: Identifier,
 }
 
 /// A local variable declaration. One declaration may name multiple variables.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct VariableDeclaration {
     pub var_type: Type,
-    pub names: Vec<String>,
+    pub names: Vec<Identifier>,
 }
 
 /// Local declarations and statements in a subroutine.
@@ -74,7 +82,7 @@ pub struct SubroutineBody {
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum Statement {
     Let {
-        name: String,
+        name: Identifier,
         index: Option<Expression>,
         value: Expression,
     },
@@ -97,9 +105,9 @@ pub enum Expression {
     IntegerConstant(u16),
     StringConstant(String),
     KeywordConstant(KeywordConstant),
-    Variable(String),
+    Variable(Identifier),
     ArrayAccess {
-        name: String,
+        name: Identifier,
         index: Box<Expression>,
     },
     Call(SubroutineCall),
@@ -148,7 +156,7 @@ pub enum BinaryOperator {
 /// A subroutine call. A receiver is present for qualified calls.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct SubroutineCall {
-    pub receiver: Option<String>,
-    pub name: String,
+    pub receiver: Option<Identifier>,
+    pub name: Identifier,
     pub arguments: Vec<Expression>,
 }

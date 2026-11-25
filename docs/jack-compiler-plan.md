@@ -43,7 +43,7 @@ The compiler should handle the Jack language, report understandable source error
 - Reset subroutine scope for each subroutine while retaining class scope.
 - Report duplicate declarations and references to undeclared variables.
 
-**Complete when:** Tests verify variable lookup, indexing, scope boundaries, and declaration errors.
+**Implemented:** `jack_language::symbol_table::build` creates independent class and subroutine scopes, assigns VM segment indexes, and reports duplicate declarations and undeclared variables with source locations. Method parameter indexes account for the implicit receiver. Tests cover indexing, shadowing, scope boundaries, and errors; tests have not been run.
 
 ### 5. Generate VM for expressions and statements
 

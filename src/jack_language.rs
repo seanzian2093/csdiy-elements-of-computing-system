@@ -26,6 +26,9 @@
 //! The [`parser`] module exposes [`parser::parse`] for parsing a source string into
 //! the syntax tree types in [`ast`].
 //!
+//! The [`symbol_table`] module builds and validates class and subroutine variable
+//! scopes from a parsed syntax tree.
+//!
 //! ### Lexical elements
 //!
 //! Whitespace separates tokens but is otherwise ignored. The following comments are
@@ -249,6 +252,7 @@
 // Rust looks for child modules of that file in `src/jack_language/``, so it finds `tokenizer.rs`.
 pub mod ast;
 pub mod parser;
+pub mod symbol_table;
 pub mod tokenizer;
 
 /// An error encountered while compiling Jack source.

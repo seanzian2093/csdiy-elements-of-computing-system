@@ -1,6 +1,6 @@
 use super::CompileError;
 use super::ast::{
-    BinaryOperator, Class, ClassVariableDeclaration, ClassVariableKind, Expression,
+    BinaryOperator, Class, ClassVariableDeclaration, ClassVariableKind, Expression, Identifier,
     KeywordConstant, Parameter, Statement, SubroutineBody, SubroutineCall, SubroutineDeclaration,
     SubroutineKind, Type, UnaryOperator, VariableDeclaration,
 };
@@ -158,7 +158,7 @@ impl<'a> Parser<'a> {
         Ok(VariableDeclaration { var_type, names })
     }
 
-    fn parse_variable_names(&mut self) -> Result<Vec<String>, CompileError> {
+    fn parse_variable_names(&mut self) -> Result<Vec<Identifier>, CompileError> {
         let mut names = vec![self.expect_identifier()?];
         while self.take_symbol(',') {
             names.push(self.expect_identifier()?);
@@ -167,14 +167,22 @@ impl<'a> Parser<'a> {
     }
 
     fn parse_type(&mut self) -> Result<Type, CompileError> {
-        let var_type = match self.current_kind() {
-            Some(TokenKind::Keyword(keyword)) if keyword.as_str() == "int" => Type::Int,
-            Some(TokenKind::Keyword(keyword)) if keyword.as_str() == "char" => Type::Char,
-            Some(TokenKind::Keyword(keyword)) if keyword.as_str() == "boolean" => Type::Boolean,
-            Some(TokenKind::Identifier(name)) => Type::Class(name.clone()),
+        let var_type = match self.current_kind().cloned() {
+            Some(TokenKind::Keyword(keyword)) if keyword == "int" => {
+                self.advance();
+                Type::Int
+            }
+            Some(TokenKind::Keyword(keyword)) if keyword == "char" => {
+                self.advance();
+                Type::Char
+            }
+            Some(TokenKind::Keyword(keyword)) if keyword == "boolean" => {
+                self.advance();
+                Type::Boolean
+            }
+            Some(TokenKind::Identifier(_)) => Type::Class(self.expect_identifier()?.name),
             _ => return Err(self.error_expected("a type")),
         };
-        self.advance();
         Ok(var_type)
     }
 
@@ -304,8 +312,8 @@ impl<'a> Parser<'a> {
                 self.advance();
                 Ok(Expression::KeywordConstant(constant))
             }
-            Some(TokenKind::Identifier(name)) => {
-                self.advance();
+            Some(TokenKind::Identifier(_)) => {
+                let name = self.expect_identifier()?;
                 self.parse_identifier_term(name)
             }
             Some(TokenKind::JackSymbol('(')) => {
@@ -331,7 +339,7 @@ impl<'a> Parser<'a> {
         }
     }
 
-    fn parse_identifier_term(&mut self, name: String) -> Result<Expression, CompileError> {
+    fn parse_identifier_term(&mut self, name: Identifier) -> Result<Expression, CompileError> {
         if self.take_symbol('[') {
             let index = self.parse_expression()?;
             self.expect_symbol(']')?;
@@ -355,7 +363,7 @@ impl<'a> Parser<'a> {
 
     fn parse_subroutine_call_after_name(
         &mut self,
-        first_name: String,
+        first_name: Identifier,
     ) -> Result<SubroutineCall, CompileError> {
         let (receiver, name) = if self.take_symbol('.') {
             (Some(first_name), self.expect_identifier()?)
@@ -397,15 +405,21 @@ impl<'a> Parser<'a> {
         }
     }
 
-    fn expect_identifier(&mut self) -> Result<String, CompileError> {
-        match self.current_kind() {
-            Some(TokenKind::Identifier(name)) => {
-                let name = name.clone();
-                self.advance();
-                Ok(name)
-            }
-            _ => Err(self.error_expected("an identifier")),
-        }
+    fn expect_identifier(&mut self) -> Result<Identifier, CompileError> {
+        let identifier = match self.current_token() {
+            Some(Token {
+                kind: TokenKind::Identifier(name),
+                line,
+                column,
+            }) => Identifier {
+                name: name.clone(),
+                line: *line,
+                column: *column,
+            },
+            _ => return Err(self.error_expected("an identifier")),
+        };
+        self.advance();
+        Ok(identifier)
     }
 
     fn expect_keyword(&mut self, keyword: &str) -> Result<(), CompileError> {
@@ -538,7 +552,7 @@ mod tests {
         )
         .unwrap();
 
-        assert_eq!(class.name, "Main");
+        assert_eq!(class.name.name, "Main");
         assert_eq!(class.class_variables.len(), 2);
         assert_eq!(class.class_variables[0].kind, ClassVariableKind::Static);
         assert_eq!(class.class_variables[1].kind, ClassVariableKind::Field);
@@ -547,7 +561,10 @@ mod tests {
             class.subroutines[0].return_type,
             Type::Class("Main".to_owned())
         );
-        assert_eq!(class.subroutines[0].body.variables[0].names, vec!["index"]);
+        assert_eq!(
+            class.subroutines[0].body.variables[0].names[0].name,
+            "index"
+        );
         assert_eq!(class.subroutines[1].parameters[0].var_type, Type::Boolean);
     }
 
