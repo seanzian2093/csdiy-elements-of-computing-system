@@ -1,0 +1,85 @@
+# Jack Compiler Implementation Plan
+
+## Goal and scope
+
+Implement a clear, beginner-friendly Rust compiler that translates Jack source files into the VM language described in `src/virtual_machine.rs`. Use the language rules already documented in `src/jack_language.rs`.
+
+The compiler should handle the Jack language, report understandable source errors, and emit VM commands. It does not need to optimize code or implement Jack's standard library. Running the generated VM code on the Hack computer is a separate integration milestone: the VM translator is currently specified but not implemented.
+
+## Steps
+
+### 1. Confirm the compiler boundary
+
+- Review the Jack syntax and the VM command set in the existing specifications.
+- Decide the public entry point, such as compiling one source string or file into VM text.
+- Define a compiler error type that can include a message and source line/column.
+- Keep each stage straightforward and independently testable.
+
+**Complete when:** The input, output, error behavior, and supported language scope are documented.
+
+### 2. Implement the tokenizer
+
+- Read Jack source and produce tokens for keywords, symbols, identifiers, integer constants, and string constants.
+- Ignore whitespace and all documented comment forms.
+- Track source locations on tokens for later diagnostics.
+- Reject invalid characters, unterminated comments or strings, and out-of-range integer constants.
+
+**Complete when:** Tests cover each token type, comments, whitespace, and malformed input.
+
+### 3. Parse Jack source
+
+- Use a small recursive-descent parser that follows the documented Jack grammar.
+- Represent parsed classes, declarations, subroutines, statements, and expressions with simple Rust enums and structs.
+- Check delimiters and required keywords, and report errors at the relevant token.
+- Honor Jack's left-to-right expression evaluation and preserve parenthesized grouping.
+
+**Complete when:** Valid class and statement forms parse successfully, and malformed syntax produces useful errors.
+
+### 4. Add symbol tables
+
+- Track class-level `static` and `field` variables separately from subroutine `argument` and `local` variables.
+- Assign each variable its VM segment and index.
+- Reset subroutine scope for each subroutine while retaining class scope.
+- Report duplicate declarations and references to undeclared variables.
+
+**Complete when:** Tests verify variable lookup, indexing, scope boundaries, and declaration errors.
+
+### 5. Generate VM for expressions and statements
+
+- Emit constants and variable reads/writes.
+- Compile unary and binary operators, respecting parsed expression grouping and precedence.
+- Compile `let`, `do`, `return`, `if`/`else`, and `while`.
+- Generate unique labels for branches and loops.
+- Lower multiplication and division to the corresponding VM function calls.
+
+**Complete when:** Small Jack programs produce the expected VM command structure for each expression and statement form.
+
+### 6. Compile subroutines and object behavior
+
+- Emit function declarations and initialize local variables.
+- Implement method argument setup, constructor allocation/initialization, and `this` handling.
+- Compile qualified and unqualified subroutine calls with the correct receiver and argument count.
+- Compile array access and string, boolean, `null`, and `this` constants.
+
+**Complete when:** Tests cover functions, methods, constructors, calls, arrays, and constants, including interactions with symbol resolution.
+
+### 7. Support multiple source files and verify output
+
+- Compile each `.jack` file independently while preserving class names for VM static variables and calls.
+- Add representative multi-class fixtures and compare generated VM text with expected output.
+- Test clear failures for invalid input and verify compilation does not silently produce incomplete output.
+- Run the existing Rust test suite and resolve regressions.
+
+**Complete when:** The compiler handles a small multi-class Jack program and emits valid VM files for each class.
+
+### 8. Optional end-to-end execution
+
+- Implement the VM translator described in `src/virtual_machine.rs` as a separate component.
+- Translate generated VM into Hack assembly, then use the existing assembler and computer to run a small program.
+- Use or provide the Jack OS VM routines needed by programs that call library functions.
+
+**Complete when:** A Jack program can be compiled, translated, assembled, and run in the Hack computer simulator.
+
+## Suggested order
+
+Complete steps 1–7 to deliver the Jack-to-VM compiler. Treat step 8 as a separate project milestone because it depends on VM translation and runtime support, not just Jack parsing and code generation.

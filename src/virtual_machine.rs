@@ -532,3 +532,127 @@
 //!
 //! `Sys.init` is then to call the main function of the main program and then enter an infinite loop. This action cause
 //! the translated VM program to start running.
+//!
+//! ## Jack Language Specification
+//!
+//! ### Syntatic Elements
+//!
+//! A Jack program is a sequence of tokens separated by an arbitrary amount of white space and comments, which are
+//! ignored. Tokens can be **symbol**, **reserved words**, **constants**, and **identifiers**.
+//!
+//!
+//! <table>
+//! <thead>
+//! <tr><th>Tokens</th><th>Usage</th></tr>
+//! </thead>
+//! <tbody>
+//! <tr>
+//!   <td> <b>White space and comments</b> </td>
+//!   <td>
+//!     Space characters, newline characters, and comments are ignored. The following comment formats are supported:<br>
+//!     <code>// Comment to end of line</code><br>
+//!     <code>/* Comment until closing */</code><br>
+//!     <code>/** API documentation comment */</code><br>
+//!   </td>
+//! </tr>
+//! <tr>
+//!   <td> <b>Symbols</b> </td>
+//!   <td>
+//!     <code>( )</code> Used for grouping arithmetic expressions<br>
+//!     &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;and for enclosing parameter-lists and argument-lists<br>
+//!     <code>[ ]</code> Used for array indexing<br>
+//!     <code>{ }</code> Used for grouping program units and statements<br>
+//!     <code>,</code> Variable list separator<br>
+//!     <code>;</code> Statement terminator<br>
+//!     <code>=</code> Assignment and comparison operator<br>
+//!     <code>.</code> Class membership<br>
+//!     <code>+ - * / & | ~ < > </code> Operators<br>
+//!   </td>
+//! </tr>
+//! <tr>
+//!   <td> <b>Reserved words</b> </td>
+//!   <td>
+//!     <code>class, constructor, method, function</code> Program components<br>
+//!     <code>int, boolean, char, void </code>            Primitive types<br>
+//!     <code>var, static, field</code>            Variable declarations<br>
+//!     <code>let, do, if, else, while, return</code>            Statements<br>
+//!     <code>true, false, null</code>            Constant values<br>
+//!     <code>this</code>            Object reference<br>
+//!   </td>
+//! </tr>
+//! <tr>
+//!   <td> <b>Constants</b> </td>
+//!   <td>
+//!     <code>Integer</code> constants must be positive and in standard decimal notation, e.g., <code>1984</code>.<br>
+//!     Negative integers like <code>-13</code> are not constants but rather expressions consisting of a unary minus<br>
+//!     operator applied to an integer constant.
+//!     <br><br>
+//!     <code>String</code> constants are enclosed within two quote("") characters and may contain any character except
+//!     <code>newline</code> or <code>double-quote</code>. (These characters are supplied by the functions <code>String.newLine()</code><br>
+//!     and <code>String.doubleQuote()</code> from the standard library.) 
+//!     <br><br>
+//!     <code>Boolean</code> constants can be <code>true</code> or <code>false</code>
+//!     <br><br>
+//!     The constant <code>null</code> signifies a null reference.
+//!   </td>
+//! </tr>
+//! <tr>
+//!   <td> <b>Identifiers</b> </td>
+//!   <td>
+//!     Identifiers are composed from arbitrary long sequences of letters <code>(A-Z, a-z)</code>, digits<code>(0-9)</code> and
+//!     <code>"_"</code>. The first character must be a letter or <code>"_"</code>. The language is case sensitive.
+//!   </td>
+//! </tr>
+//! </tbody>
+//! </table>
+//! 
+//! ### Program Structure
+//! 
+//! The basic programming unit in Jack is a `class`. Each class resides in a separate file and can be compiled separately. Class
+//! declarations have the following format:
+//! 
+//! ````text
+//! class name {
+//!     Field and static variable declarations // Must precede subroutine declarations.
+//!     Subroutine declarations // Constructor, method, and function declaration
+//! }
+//! ````
+//! 
+//! All subroutine declarations have the following format:
+//! 
+//! ````text
+//! subroutine type name (pararmeter-list) {
+//!    local variable declarations
+//!    statements
+//! }
+//! ````
+//! 
+//! A subroutine can be either **constructor**, **method**, or **function**. Each must have a `name` and a `type`. If a subroutine
+//! returns no value, the type is declared as `void`
+//! 
+//! As in Java, a Jack program is a collection of one or more classes. One class must be named `Main`, and this class must include
+//! at least one function named `main`. When instructed to execute a Jack program that resides in some directory, the Jack runtime
+//! environment automatically start running the `Main.main` function.
+//! 
+//! ### Variables
+//! 
+//! Variables in Jack must be explicitly declared before they are used. There are foud kinds of variable: `field`, `static`, `local`,
+//! and `parameter`, each with its own scope. Variable must be typed.
+//! 
+//! Data Types: `primitive` data type(`int, char, boolean`) or `object` type. 
+//! 
+//! - Primitive Types:
+//!   - `int`: 16-bit 2's complement
+//!   - `boolean`: `false` or `true` 
+//!   - `char`: unicode character
+//! 
+//! - Object Types:
+//!   - Each class defines an object type.
+//!   - Declaration of an object variable only causes creation of a reference variable(pointer)
+//!   - Memory for storing the object itself is allocated later, if and when a constructor is called
+//!   - Two built-in object types: `Array` and `String`.
+//! 
+//! - Type Conversion
+//! 
+//! - Operator Priority and Order of Evaluation
+//! Operator priority is **not** defined by Jack language, except that expressions in parentheses are evaluated first.
