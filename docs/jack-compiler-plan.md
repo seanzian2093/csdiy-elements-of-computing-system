@@ -32,9 +32,9 @@ The compiler should handle the Jack language, report understandable source error
 - Use a small recursive-descent parser that follows the documented Jack grammar.
 - Represent parsed classes, declarations, subroutines, statements, and expressions with simple Rust enums and structs.
 - Check delimiters and required keywords, and report errors at the relevant token.
-- Preserve explicit parentheses and choose and document deterministic handling for binary operators, whose precedence is unspecified by Jack.
+- Preserve explicit parentheses. This compiler treats binary operators as equal-precedence and groups them left to right; Jack itself does not specify their precedence.
 
-**Complete when:** Valid class and statement forms parse successfully, and malformed syntax produces useful errors.
+**Implemented:** `jack_language::parser::parse` produces a syntax tree for one class. Unit tests cover class declarations, statements, calls, arrays, constants, expression grouping, and syntax errors; tests have not been run.
 
 ### 4. Add symbol tables
 

@@ -23,6 +23,9 @@
 //! The [`tokenizer`] module exposes [`tokenizer::tokenize`] for converting one Jack
 //! source string into located tokens.
 //!
+//! The [`parser`] module exposes [`parser::parse`] for parsing a source string into
+//! the syntax tree types in [`ast`].
+//!
 //! ### Lexical elements
 //!
 //! Whitespace separates tokens but is otherwise ignored. The following comments are
@@ -244,6 +247,8 @@
 
 // This the standard Rust layout for the declaration `pub mod tokenizer`, inside file `jack_language.rs`.
 // Rust looks for child modules of that file in `src/jack_language/``, so it finds `tokenizer.rs`.
+pub mod ast;
+pub mod parser;
 pub mod tokenizer;
 
 /// An error encountered while compiling Jack source.
