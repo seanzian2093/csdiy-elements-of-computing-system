@@ -10,12 +10,13 @@ The compiler should handle the Jack language, report understandable source error
 
 ### 1. Confirm the compiler boundary
 
-- Review the Jack syntax and the VM command set in the existing specifications.
-- Decide the public entry point, such as compiling one source string or file into VM text.
-- Define a compiler error type that can include a message and source line/column.
-- Keep each stage straightforward and independently testable.
+- Compile the contents of one `.jack` source file at a time into VM command text.
+- Expose the planned entry point as `compile(source: &str) -> Result<String, CompileError>`.
+- Report errors with a human-readable message and 1-based source line and column.
+- Limit this component to Jack-to-VM compilation; VM translation and the Jack OS remain separate.
+- Keep tokenization, parsing, symbol resolution, and code generation as independently testable stages.
 
-**Complete when:** The input, output, error behavior, and supported language scope are documented.
+**Complete:** The input, output, error behavior, and supported language scope are documented in `src/jack_language.rs`. The error type is defined there; the compile function will be implemented as the later compiler stages are added.
 
 ### 2. Implement the tokenizer
 
@@ -31,7 +32,7 @@ The compiler should handle the Jack language, report understandable source error
 - Use a small recursive-descent parser that follows the documented Jack grammar.
 - Represent parsed classes, declarations, subroutines, statements, and expressions with simple Rust enums and structs.
 - Check delimiters and required keywords, and report errors at the relevant token.
-- Honor Jack's left-to-right expression evaluation and preserve parenthesized grouping.
+- Preserve explicit parentheses and choose and document deterministic handling for binary operators, whose precedence is unspecified by Jack.
 
 **Complete when:** Valid class and statement forms parse successfully, and malformed syntax produces useful errors.
 
@@ -47,7 +48,7 @@ The compiler should handle the Jack language, report understandable source error
 ### 5. Generate VM for expressions and statements
 
 - Emit constants and variable reads/writes.
-- Compile unary and binary operators, respecting parsed expression grouping and precedence.
+- Compile unary and binary operators, preserving explicit grouping and applying the documented compiler behavior for binary operators.
 - Compile `let`, `do`, `return`, `if`/`else`, and `while`.
 - Generate unique labels for branches and loops.
 - Lower multiplication and division to the corresponding VM function calls.

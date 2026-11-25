@@ -6,6 +6,20 @@
 //! `.jack` source file into VM commands. This chapter describes its tokens, grammar,
 //! types, scopes, and subroutine behavior.
 //!
+//! ### Compiler boundary
+//!
+//! The compiler accepts the contents of one `.jack` source file and returns its VM
+//! commands as a `String`. Each class is compiled independently. The intended public
+//! entry point is:
+//!
+//! ```text
+//! pub fn compile(source: &str) -> Result<String, CompileError>
+//! ```
+//!
+//! Compilation errors identify a 1-based source line and column and include a
+//! human-readable message. This boundary covers Jack-to-VM compilation; it does not
+//! translate VM commands into Hack assembly or provide the Jack standard library.
+//!
 //! ### Lexical elements
 //!
 //! Whitespace separates tokens but is otherwise ignored. The following comments are
@@ -224,3 +238,36 @@
 //!
 //! Compilers may emit calls to these routines, but executing the resulting VM program
 //! requires the corresponding library implementation.
+
+/// An error encountered while compiling Jack source.
+///
+/// `line` and `column` are 1-based positions in the source file.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct CompileError {
+    pub line: usize,
+    pub column: usize,
+    pub message: String,
+}
+
+impl CompileError {
+    /// Creates a compilation error at a 1-based source position.
+    pub fn new(line: usize, column: usize, message: String) -> Self {
+        Self {
+            line,
+            column,
+            message,
+        }
+    }
+}
+
+impl std::fmt::Display for CompileError {
+    fn fmt(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        write!(
+            formatter,
+            "{}:{}: {}",
+            self.line, self.column, self.message
+        )
+    }
+}
+
+impl std::error::Error for CompileError {}
