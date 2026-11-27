@@ -1,0 +1,31 @@
+class Main {
+    static int firstAddress, secondAddress, firstValue, secondValue;
+    static int emptyAddress, reusedAddress, reusedValue;
+
+    function void main() {
+        var Array first, second, empty, reused;
+
+        // The returned addresses point to array elements, not allocator headers.
+        let first = Array.new(2);
+        let firstAddress = first;
+        let second = Array.new(3);
+        let secondAddress = second;
+        let first[0] = 123;
+        let first[1] = 456;
+        let firstValue = first[0];
+        let secondValue = first[1];
+
+        let empty = Array.new(0);
+        let emptyAddress = empty;
+        do empty.dispose();
+
+        // Disposing arrays makes their memory available to a later allocation.
+        do first.dispose();
+        do second.dispose();
+        let reused = Array.new(1);
+        let reusedAddress = reused;
+        let reused[0] = 789;
+        let reusedValue = reused[0];
+        return;
+    }
+}

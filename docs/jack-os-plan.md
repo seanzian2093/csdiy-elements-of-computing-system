@@ -84,6 +84,11 @@ the heap region below screen memory, assuming the VM stack remains below 2048.
 - Add `Array.dispose()` using `Memory.deAlloc`.
 - Test zero and ordinary sizes, stored values, and disposal.
 
+**Implemented:** `examples/jack-os/Array.jack` delegates allocation to `Memory.alloc`
+and disposal to `Memory.deAlloc`. A focused simulator test covers zero- and
+nonzero-sized arrays, reading and writing elements, and reusing a disposed block.
+Tests have not been run.
+
 **Complete when:** Jack programs can create and use arrays through the OS API.
 
 ### 4. Implement `Math`

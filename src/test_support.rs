@@ -133,6 +133,27 @@ mod tests {
     }
 
     #[test]
+    fn allocates_reads_and_reuses_jack_arrays() {
+        let jack_sources = [
+            include_str!("../examples/jack-os/tests/array/Main.jack"),
+            include_str!("../examples/jack-os/tests/array/Sys.jack"),
+            include_str!("../examples/jack-os/Array.jack"),
+            include_str!("../examples/jack-os/Memory.jack"),
+        ];
+        let mut computer = JackTestComputer::from_jack_sources(&jack_sources, &[]).unwrap();
+
+        computer.run_cycles(10000);
+
+        assert_eq!(computer.read_static(0), 2050);
+        assert_eq!(computer.read_static(1), 2054);
+        assert_eq!(computer.read_static(2), 123);
+        assert_eq!(computer.read_static(3), 456);
+        assert!(computer.read_static(4) > 0);
+        assert_eq!(computer.read_static(5), 2054);
+        assert_eq!(computer.read_static(6), 789);
+    }
+
+    #[test]
     fn can_inspect_screen_pixels_and_inject_keyboard_events() {
         let mut computer = JackTestComputer::from_hack_assembly("@1\nD=A\n@SCREEN\nM=D").unwrap();
         computer.run_cycles(4);
