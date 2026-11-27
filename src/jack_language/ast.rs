@@ -1,3 +1,9 @@
+//! Syntax-tree data types shared by the parser and later compiler stages.
+//!
+//! Chapter 10 describes recognizing Jack's nested declarations, statements, and
+//! expressions as structured syntax. Chapter 11 builds on that structure to generate
+//! VM code that preserves the program's meaning.
+
 /// A Jack class and its declarations.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Class {
@@ -96,15 +102,27 @@ pub enum Statement {
         statements: Vec<Statement>,
     },
     Do(SubroutineCall),
-    Return(Option<Expression>),
+    Return {
+        expression: Option<Expression>,
+        line: usize,
+        column: usize,
+    },
 }
 
 /// A Jack expression.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum Expression {
     IntegerConstant(u16),
-    StringConstant(String),
-    KeywordConstant(KeywordConstant),
+    StringConstant {
+        value: String,
+        line: usize,
+        column: usize,
+    },
+    KeywordConstant {
+        value: KeywordConstant,
+        line: usize,
+        column: usize,
+    },
     Variable(Identifier),
     ArrayAccess {
         name: Identifier,

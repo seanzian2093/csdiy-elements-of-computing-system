@@ -656,3 +656,6 @@
 //!
 //! - Operator Priority and Order of Evaluation
 //!   Operator priority is **not** defined by Jack language, except that expressions in parentheses are evaluated first.
+
+/// VM-to-Hack translation for complete programs containing `Sys.init`.
+pub mod translator;

@@ -1,0 +1,19 @@
+class Main {
+    static int stringLength;
+    static int firstCharacter, secondCharacter, thirdCharacter;
+
+    function void main() {
+        var String message;
+
+        let message = String.new(3);
+        do message.appendChar(65);
+        do message.appendChar(66);
+        do message.appendChar(67);
+
+        let stringLength = message.length();
+        let firstCharacter = message.charAt(0);
+        let secondCharacter = message.charAt(1);
+        let thirdCharacter = message.charAt(2);
+        return;
+    }
+}

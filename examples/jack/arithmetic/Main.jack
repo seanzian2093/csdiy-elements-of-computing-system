@@ -1,0 +1,21 @@
+class Main {
+    static int result, iterations;
+
+    function void main() {
+        var int count;
+
+        let result = 7 + 5;
+        if (result > 10) {
+            let result = result - 2;
+        } else {
+            let result = 0;
+        }
+
+        let count = 0;
+        while (count < 5) {
+            let count = count + 1;
+        }
+        let iterations = count;
+        return;
+    }
+}

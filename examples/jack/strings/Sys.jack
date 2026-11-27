@@ -1,0 +1,8 @@
+class Sys {
+    function void init() {
+        do Main.main();
+        while (true) {
+        }
+        return;
+    }
+}

@@ -6,14 +6,38 @@
 //! `.jack` source file into VM commands. This chapter describes its tokens, grammar,
 //! types, scopes, and subroutine behavior.
 //!
+//! ### Textbook chapter summaries
+//!
+//! **Chapter 9 — High-Level Language.** Jack is a deliberately small, class-based
+//! language with primitive and object types, class and subroutine scopes, arrays,
+//! expressions, statements, and constructors, methods, and functions. Its simple
+//! syntax and object model are chosen to make compilation approachable. The chapter
+//! also introduces the Jack OS library used by programs for math, strings, arrays,
+//! input/output, memory, and execution services.
+//!
+//! **Chapter 10 — Compiler I: Syntax Analysis.** Compilation begins by turning source
+//! text into tokens, then grouping those tokens according to a formal grammar. A
+//! recursive, top-down syntax analyzer recognizes nested language constructs. The
+//! chapter uses structured XML output as a way to inspect and test the resulting
+//! parse, keeping syntax analysis separate from code generation.
+//!
+//! **Chapter 11 — Compiler II: Code Generation.** The syntax analyzer is extended
+//! into a compiler that emits stack-based VM commands. A symbol table tracks each
+//! variable's type, kind, scope, and index; the compilation engine maps Jack
+//! constructs to VM operations for expressions, control flow, memory access, and
+//! subroutine calls. The VM writer and compiler are tested by running the generated
+//! code with the VM and Jack OS.
+//!
 //! ### Compiler boundary
 //!
-//! The compiler accepts the contents of one `.jack` source file and returns its VM
-//! commands as a `String`. Each class is compiled independently. The intended public
-//! entry point is:
+//! The [`compiler::compile`] entry point accepts one `.jack` source and returns its
+//! VM commands as a `String`. [`compiler::compile_sources`] accepts several sources
+//! together so calls between their classes can be checked, and returns a named VM
+//! output for each class. Each class still produces a separate VM output:
 //!
 //! ```text
 //! pub fn compile(source: &str) -> Result<String, CompileError>
+//! pub fn compile_sources(sources: &[&str]) -> Result<Vec<CompiledClass>, CompileError>
 //! ```
 //!
 //! Compilation errors identify a 1-based source line and column and include a
@@ -28,6 +52,9 @@
 //!
 //! The [`symbol_table`] module builds and validates class and subroutine variable
 //! scopes from a parsed syntax tree.
+//!
+//! The [`codegen`] module translates subroutines into VM functions and commands.
+//! The [`compiler`] module connects the stages and supports multi-class compilation.
 //!
 //! ### Lexical elements
 //!
@@ -251,6 +278,8 @@
 // This the standard Rust layout for the declaration `pub mod tokenizer`, inside file `jack_language.rs`.
 // Rust looks for child modules of that file in `src/jack_language/``, so it finds `tokenizer.rs`.
 pub mod ast;
+pub mod codegen;
+pub mod compiler;
 pub mod parser;
 pub mod symbol_table;
 pub mod tokenizer;

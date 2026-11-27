@@ -1,3 +1,11 @@
+//! Jack variable scopes and VM storage assignments, corresponding to part of
+//! Chapter 11.
+//!
+//! A class scope holds `static` and `field` variables, while each subroutine has its
+//! own `argument` and `local` variables. Definitions receive indexes within their VM
+//! segments. The compiler uses these assignments when mapping variable references
+//! and declarations to VM memory operations.
+
 use std::collections::HashMap;
 
 use super::CompileError;
@@ -246,7 +254,7 @@ fn validate_statements(
             Statement::Do(call) => {
                 validate_call(call, class_scope, subroutine_scope, subroutine_kind)?;
             }
-            Statement::Return(expression) => {
+            Statement::Return { expression, .. } => {
                 if let Some(expression) = expression {
                     validate_expression(
                         expression,
@@ -268,9 +276,17 @@ fn validate_expression(
     subroutine_kind: SubroutineKind,
 ) -> Result<(), CompileError> {
     match expression {
-        Expression::IntegerConstant(_)
-        | Expression::StringConstant(_)
-        | Expression::KeywordConstant(_) => Ok(()),
+        Expression::IntegerConstant(_) | Expression::StringConstant { .. } => Ok(()),
+        Expression::KeywordConstant {
+            value: super::ast::KeywordConstant::This,
+            line,
+            column,
+        } if subroutine_kind == SubroutineKind::Function => Err(CompileError::new(
+            *line,
+            *column,
+            "the 'this' keyword cannot be used in a function".to_owned(),
+        )),
+        Expression::KeywordConstant { .. } => Ok(()),
         Expression::Variable(name) => {
             validate_variable(name, class_scope, subroutine_scope, subroutine_kind)
         }
@@ -452,5 +468,20 @@ mod tests {
         let error = build(&field_use).unwrap_err();
         assert!(error.message.contains("field variable 'value'"));
         assert!(error.message.contains("cannot be used in a function"));
+    }
+
+    #[test]
+    fn rejects_this_in_functions() {
+        let source = "class Main { function Main current() { return this; } }";
+        let class = parse(source).unwrap();
+        let error = build(&class).unwrap_err();
+
+        assert!(
+            error
+                .message
+                .contains("'this' keyword cannot be used in a function")
+        );
+        assert_eq!(error.line, 1);
+        assert_eq!(error.column, source.find("this").unwrap() + 1);
     }
 }

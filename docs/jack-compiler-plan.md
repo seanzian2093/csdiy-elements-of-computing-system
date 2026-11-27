@@ -53,33 +53,35 @@ The compiler should handle the Jack language, report understandable source error
 - Generate unique labels for branches and loops.
 - Lower multiplication and division to the corresponding VM function calls.
 
-**Complete when:** Small Jack programs produce the expected VM command structure for each expression and statement form.
+**Implemented:** `jack_language::codegen::generate_statements` emits VM fragments for expressions and statements, including arithmetic, comparisons, control-flow labels, calls, arrays, strings, and return values. `generate_subroutine` adds complete function declarations and setup in Step 6. Unit tests cover representative output and errors; tests have not been run.
 
 ### 6. Compile subroutines and object behavior
 
 - Emit function declarations and initialize local variables.
 - Implement method argument setup, constructor allocation/initialization, and `this` handling.
-- Compile qualified and unqualified subroutine calls with the correct receiver and argument count.
-- Compile array access and string, boolean, `null`, and `this` constants.
+- Check subroutine return rules and validate calls against available signatures.
+- Ensure constructor allocation uses the class's field count and method arguments include the implicit receiver.
 
-**Complete when:** Tests cover functions, methods, constructors, calls, arrays, and constants, including interactions with symbol resolution.
+**Implemented:** `jack_language::codegen::generate_subroutine` emits function declarations, local counts, method receiver setup, and constructor allocation. It checks return forms, constructor rules, and available call signatures (kind, arity, and expression return use). Same-class signatures are available here; Step 7 extends the checks to classes supplied together. Unit tests cover these behaviors; tests have not been run.
 
 ### 7. Support multiple source files and verify output
 
-- Compile each `.jack` file independently while preserving class names for VM static variables and calls.
+- Compile each `.jack` source independently while preserving class names for VM static variables and calls.
+- Make declarations from the supplied classes available to call validation.
 - Add representative multi-class fixtures and compare generated VM text with expected output.
-- Test clear failures for invalid input and verify compilation does not silently produce incomplete output.
-- Run the existing Rust test suite and resolve regressions.
+- Report clear failures for invalid input, duplicate classes, and invalid cross-class calls.
 
-**Complete when:** The compiler handles a small multi-class Jack program and emits valid VM files for each class.
+**Implemented:** `jack_language::compiler::compile` compiles one source; `compile_sources` compiles multiple sources and returns a separate named VM output for each class. Calls to supplied classes are checked against their signatures, while calls to external runtime classes such as `Output` remain supported. Focused tests cover single- and multi-class VM output and errors; tests have not been run.
+
+**Complete when:** The compiler handles a small multi-class Jack program and emits valid VM files for each class. Run `cargo test jack_language::` and the existing project test suite to verify the implementation; validation commands have not been run.
 
 ### 8. Optional end-to-end execution
 
 - Implement the VM translator described in `src/virtual_machine.rs` as a separate component.
 - Translate generated VM into Hack assembly, then use the existing assembler and computer to run a small program.
-- Use or provide the Jack OS VM routines needed by programs that call library functions.
+- Provide only the Jack OS VM routines needed by the demonstration program; the complete Jack OS remains out of scope.
 
-**Complete when:** A Jack program can be compiled, translated, assembled, and run in the Hack computer simulator.
+**Implemented:** `virtual_machine::translator::translate` parses VM files, validates commands and function-scoped labels, emits bootstrap code, and translates arithmetic, memory, flow, and function-call commands. An end-to-end test compiles a Jack program with a constructor, supplies the minimal [`Memory.alloc`](../examples/jack-runtime/Memory.vm) runtime routine, assembles the VM output, and executes it in the computer simulator. The allocator is a simple bump allocator for examples; other Jack OS routines are not included. Tests have not been run.
 
 ## Suggested order
 

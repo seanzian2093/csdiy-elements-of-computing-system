@@ -1,3 +1,11 @@
+//! Recursive-descent syntax analysis for Jack, corresponding to Chapter 10.
+//!
+//! The parser recognizes classes, declarations, statements, calls, and expressions
+//! according to the Jack grammar and returns the AST defined in [`super::ast`].
+//! Chapter 10 presents XML as a testable representation of this syntax tree; this
+//! implementation returns Rust AST values instead. Code generation is a separate
+//! compiler stage, as introduced in Chapter 11.
+
 use super::CompileError;
 use super::ast::{
     BinaryOperator, Class, ClassVariableDeclaration, ClassVariableKind, Expression, Identifier,
@@ -266,13 +274,22 @@ impl<'a> Parser<'a> {
     }
 
     fn parse_return_statement(&mut self) -> Result<Statement, CompileError> {
+        let Some(token) = self.tokens.get(self.index.saturating_sub(1)) else {
+            return Err(self.error_expected("a return statement"));
+        };
+        let line = token.line;
+        let column = token.column;
         let expression = if self.at_symbol(';') {
             None
         } else {
             Some(self.parse_expression()?)
         };
         self.expect_symbol(';')?;
-        Ok(Statement::Return(expression))
+        Ok(Statement::Return {
+            expression,
+            line,
+            column,
+        })
     }
 
     fn parse_expression(&mut self) -> Result<Expression, CompileError> {
@@ -298,8 +315,17 @@ impl<'a> Parser<'a> {
                 Ok(Expression::IntegerConstant(value))
             }
             Some(TokenKind::StringConstant(value)) => {
+                let Some(token) = self.current_token() else {
+                    return Err(self.error_expected("a string constant"));
+                };
+                let line = token.line;
+                let column = token.column;
                 self.advance();
-                Ok(Expression::StringConstant(value))
+                Ok(Expression::StringConstant {
+                    value,
+                    line,
+                    column,
+                })
             }
             Some(TokenKind::Keyword(keyword)) => {
                 let constant = match keyword.as_str() {
@@ -309,8 +335,17 @@ impl<'a> Parser<'a> {
                     "this" => KeywordConstant::This,
                     _ => return Err(self.error_expected("an expression term")),
                 };
+                let Some(token) = self.current_token() else {
+                    return Err(self.error_expected("a keyword constant"));
+                };
+                let line = token.line;
+                let column = token.column;
                 self.advance();
-                Ok(Expression::KeywordConstant(constant))
+                Ok(Expression::KeywordConstant {
+                    value: constant,
+                    line,
+                    column,
+                })
             }
             Some(TokenKind::Identifier(_)) => {
                 let name = self.expect_identifier()?;
@@ -592,10 +627,13 @@ mod tests {
                 then_statements,
                 else_statements,
             } => {
-                assert_eq!(
+                assert!(matches!(
                     condition,
-                    &Expression::KeywordConstant(KeywordConstant::True)
-                );
+                    Expression::KeywordConstant {
+                        value: KeywordConstant::True,
+                        ..
+                    }
+                ));
                 assert!(matches!(then_statements[0], Statement::Do(_)));
                 assert!(matches!(
                     else_statements.as_ref().unwrap()[0],

@@ -1,0 +1,26 @@
+// Minimal String implementation for this example; it is not the full Jack OS class.
+class String {
+    field Array characters;
+    field int currentLength, capacity;
+
+    constructor String new(int maxLength) {
+        let capacity = maxLength;
+        let characters = Memory.alloc(maxLength);
+        let currentLength = 0;
+        return this;
+    }
+
+    method String appendChar(char character) {
+        let characters[currentLength] = character;
+        let currentLength = currentLength + 1;
+        return this;
+    }
+
+    method int length() {
+        return currentLength;
+    }
+
+    method char charAt(int index) {
+        return characters[index];
+    }
+}

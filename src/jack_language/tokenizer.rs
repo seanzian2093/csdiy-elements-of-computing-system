@@ -1,3 +1,10 @@
+//! Lexical analysis for Jack, corresponding to the tokenizer stage in Chapter 10.
+//!
+//! The tokenizer turns source text into a stream of keywords, symbols, identifiers,
+//! integer constants, and string constants, ignoring whitespace and comments. Each
+//! token retains its source position so later syntax and semantic errors can point
+//! back to the input.
+
 use super::CompileError;
 
 /// A Jack token and its 1-based position in the source.

@@ -1,0 +1,16 @@
+// Minimal bump allocator for compiler and VM integration examples.
+// This is not a complete implementation of the Jack Memory class.
+function Memory.alloc 0
+push static 0
+if-goto READY
+push constant 2048
+pop static 0
+label READY
+push static 0
+push argument 0
+add
+pop static 0
+push static 0
+push argument 0
+sub
+return
