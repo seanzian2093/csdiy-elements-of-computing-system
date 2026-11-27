@@ -83,6 +83,8 @@ The compiler should handle the Jack language, report understandable source error
 
 **Implemented:** `virtual_machine::translator::translate` parses VM files, validates commands and function-scoped labels, emits bootstrap code, and translates arithmetic, memory, flow, and function-call commands. An end-to-end test compiles a Jack program with a constructor, supplies the minimal [`Memory.alloc`](../examples/jack-runtime/Memory.vm) runtime routine, assembles the VM output, and executes it in the computer simulator. The allocator is a simple bump allocator for examples; other Jack OS routines are not included. Tests have not been run.
 
+**Next:** See [jack-os-plan.md](./jack-os-plan.md) for the Chapter 12 runtime and standard-library implementation plan.
+
 ## Suggested order
 
 Complete steps 1–7 to deliver the Jack-to-VM compiler. Treat step 8 as a separate project milestone because it depends on VM translation and runtime support, not just Jack parsing and code generation.

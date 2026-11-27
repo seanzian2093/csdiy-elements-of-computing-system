@@ -1,0 +1,142 @@
+//! Shared helpers for running Jack OS tests in the Hack computer simulator.
+
+use std::error::Error;
+
+use crate::assembler::assemble;
+use crate::computer::Computer;
+use crate::gate::{Bits, parse_bits};
+use crate::jack_language::compiler::compile_sources;
+use crate::virtual_machine::translator::{VmFile, translate};
+
+pub(crate) struct JackTestComputer {
+    computer: Computer,
+}
+
+impl JackTestComputer {
+    pub(crate) fn from_jack_sources(
+        jack_sources: &[&str],
+        runtime_vm_files: &[VmFile<'_>],
+    ) -> Result<Self, Box<dyn Error>> {
+        let compiled_classes = compile_sources(jack_sources)?;
+        let mut vm_files: Vec<VmFile<'_>> = compiled_classes
+            .iter()
+            .map(|class| VmFile {
+                name: &class.class_name,
+                source: &class.vm_code,
+            })
+            .collect();
+        vm_files.extend(runtime_vm_files.iter().copied());
+
+        let assembly = translate(&vm_files)?;
+        Self::from_hack_assembly(&assembly)
+    }
+
+    pub(crate) fn from_hack_assembly(assembly: &str) -> Result<Self, Box<dyn Error>> {
+        let machine_code = assemble(assembly)?;
+        let program: Vec<Bits> = machine_code
+            .lines()
+            .map(parse_bits)
+            .collect::<Result<_, _>>()?;
+        Ok(Self {
+            computer: Computer::new(&program),
+        })
+    }
+
+    pub(crate) fn run_cycles(&mut self, cycles: usize) {
+        for _ in 0..cycles {
+            self.computer.tick(false);
+        }
+    }
+
+    /// Reads a static variable by its symbol index in the assembler's RAM table.
+    ///
+    /// Static variables are assigned addresses starting at RAM[16]. Tests should
+    /// supply their VM files in the same order used to assign those symbols.
+    pub(crate) fn read_static(&self, index: usize) -> u16 {
+        self.read_ram(16 + index)
+    }
+
+    pub(crate) fn read_ram(&self, address: usize) -> u16 {
+        let mut address_value = address;
+        let mut address_bits = [false; 15];
+        // Convert decimal numeric RAM address to 15-bit address format
+        // e.g., 5, binary 101, becomes[true, false, true, ...]
+        for bit in &mut address_bits {
+            *bit = address_value % 2 == 1;
+            address_value /= 2;
+        }
+
+        // Define as u32 to handle u16 safely
+        let mut value = 0u32;
+        let mut place = 1u32;
+        for bit in self.computer.memory().read(address_bits) {
+            if bit {
+                value += place;
+            }
+            place *= 2;
+        }
+        value as u16
+    }
+
+    pub(crate) fn screen_pixel(&self, x: usize, y: usize) -> bool {
+        self.computer.memory().screen().get_pixel(x, y)
+    }
+
+    pub(crate) fn press_key(&mut self, key_code: u16) {
+        self.computer
+            .memory_mut()
+            .keyboard_mut()
+            .press_key(word_bits(key_code));
+    }
+
+    pub(crate) fn release_key(&mut self) {
+        self.computer.memory_mut().keyboard_mut().release_key();
+    }
+}
+
+fn word_bits(mut value: u16) -> Bits {
+    std::array::from_fn(|_| {
+        let bit = value % 2 == 1;
+        value /= 2;
+        bit
+    })
+}
+
+#[cfg(test)]
+mod tests {
+    use super::JackTestComputer;
+    use crate::virtual_machine::translator::VmFile;
+
+    #[test]
+    fn compiles_and_runs_jack_with_an_additional_vm_runtime_file() {
+        let jack_sources = [
+            include_str!("../examples/jack-os/tests/memory/Main.jack"),
+            include_str!("../examples/jack-os/tests/memory/Sys.jack"),
+        ];
+        let runtime_files = [VmFile {
+            name: "Memory",
+            // Include a utf8 encoded file as string
+            source: include_str!("../examples/jack-runtime/Memory.vm"),
+        }];
+        let mut computer =
+            JackTestComputer::from_jack_sources(&jack_sources, &runtime_files).unwrap();
+
+        computer.run_cycles(3000);
+
+        assert_eq!(computer.read_static(0), 123);
+        assert_eq!(computer.read_static(1), 456);
+    }
+
+    #[test]
+    fn can_inspect_screen_pixels_and_inject_keyboard_events() {
+        let mut computer =
+            JackTestComputer::from_hack_assembly("@1\nD=A\n@SCREEN\nM=D").unwrap();
+        computer.run_cycles(4);
+        assert!(computer.screen_pixel(0, 0));
+
+        computer.press_key(65);
+        assert_eq!(computer.read_ram(24576), 65);
+        computer.release_key();
+        assert_eq!(computer.read_ram(24576), 0);
+    }
+}

@@ -1,0 +1,14 @@
+class Main {
+    static int firstValue, secondValue;
+
+    function void main() {
+        var Array values;
+
+        let values = Memory.alloc(2);
+        let values[0] = 123;
+        let values[1] = 456;
+        let firstValue = values[0];
+        let secondValue = values[1];
+        return;
+    }
+}
