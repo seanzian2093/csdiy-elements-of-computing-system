@@ -49,13 +49,24 @@ impl JackTestComputer {
     }
 
     pub(crate) fn run_until_static_nonzero(&mut self, index: usize, max_cycles: usize) -> bool {
-        for _ in 0..max_cycles {
+        if self.read_static(index) != 0 {
+            return true;
+        }
+
+        let mut remaining_cycles = max_cycles;
+        while remaining_cycles > 0 {
+            let cycles_to_run = if remaining_cycles < 100 {
+                remaining_cycles
+            } else {
+                100
+            };
+            self.run_cycles(cycles_to_run);
+            remaining_cycles -= cycles_to_run;
             if self.read_static(index) != 0 {
                 return true;
             }
-            self.computer.tick(false);
         }
-        self.read_static(index) != 0
+        false
     }
 
     /// Reads a static variable by its symbol index in the assembler's RAM table.
@@ -201,6 +212,46 @@ mod tests {
         assert_eq!(computer.read_static(15), 3);
         assert_eq!(computer.read_static(16), 181);
         assert_eq!(computer.read_static(17), 0);
+    }
+
+    #[test]
+    fn runs_jack_string_operations() {
+        let jack_sources = [
+            include_str!("../examples/jack-os/tests/string/Main.jack"),
+            include_str!("../examples/jack-os/tests/string/Sys.jack"),
+            include_str!("../examples/jack-os/String.jack"),
+            include_str!("../examples/jack-os/Array.jack"),
+            include_str!("../examples/jack-os/Memory.jack"),
+            include_str!("../examples/jack-os/Math.jack"),
+        ];
+        let mut computer = JackTestComputer::from_jack_sources(&jack_sources, &[]).unwrap();
+
+        assert!(
+            computer.run_until_static_nonzero(21, 100000),
+            "String test did not set its completion flag"
+        );
+
+        assert_eq!(computer.read_static(0), 2050);
+        assert_eq!(computer.read_static(1), 6);
+        assert_eq!(computer.read_static(2), 32768);
+        assert_eq!(computer.read_static(3), 45);
+        assert_eq!(computer.read_static(4), 56);
+        assert_eq!(computer.read_static(5), 12345);
+        assert_eq!(computer.read_static(6), 2);
+        assert_eq!(computer.read_static(7), 90);
+        assert_eq!(computer.read_static(8), 0);
+        assert_eq!(computer.read_static(9), 0);
+        assert_eq!(computer.read_static(10), 67);
+        assert_eq!(computer.read_static(11), 1);
+        assert_eq!(computer.read_static(12), 67);
+        assert_eq!(computer.read_static(13), 0);
+        assert_eq!(computer.read_static(14), 0);
+        assert_eq!(computer.read_static(15), 0);
+        assert_eq!(computer.read_static(16), 128);
+        assert_eq!(computer.read_static(17), 129);
+        assert_eq!(computer.read_static(18), 34);
+        assert_eq!(computer.read_static(19), computer.read_static(0));
+        assert_eq!(computer.read_static(20), 0);
     }
 
     #[test]

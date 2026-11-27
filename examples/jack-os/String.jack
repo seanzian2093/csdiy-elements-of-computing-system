@@ -1,0 +1,200 @@
+class String {
+    field Array characters;
+    field int currentLength, capacity;
+
+    constructor String new(int maxLength) {
+        let capacity = maxLength;
+        if (capacity < 0) {
+            let capacity = 0;
+        }
+        let characters = Array.new(capacity);
+        if (characters = null) {
+            let capacity = 0;
+        }
+        let currentLength = 0;
+        return this;
+    }
+
+    method void dispose() {
+        var String stringObject;
+
+        // Array.dispose changes pointer 0, so save this object's address first.
+        let stringObject = this;
+        do characters.dispose();
+        do Memory.deAlloc(stringObject);
+        return;
+    }
+
+    method int length() {
+        return currentLength;
+    }
+
+    method char charAt(int index) {
+        if (index < 0) {
+            return 0;
+        }
+        if (index < currentLength) {
+            return characters[index];
+        }
+        return 0;
+    }
+
+    method void setCharAt(int index, char character) {
+        if (index < 0) {
+            return;
+        }
+        if (index < currentLength) {
+            let characters[index] = character;
+        }
+        return;
+    }
+
+    method String appendChar(char character) {
+        if (currentLength < capacity) {
+            let characters[currentLength] = character;
+            let currentLength = currentLength + 1;
+        }
+        return this;
+    }
+
+    method void eraseLastChar() {
+        if (currentLength > 0) {
+            let currentLength = currentLength - 1;
+            let characters[currentLength] = 0;
+        }
+        return;
+    }
+
+    method int intValue() {
+        var int index, result, digit;
+        var boolean negative;
+
+        if (currentLength = 0) {
+            return 0;
+        }
+
+        let index = 0;
+        let result = 0;
+        let negative = false;
+        if (characters[0] = 45) {
+            let negative = true;
+            let index = 1;
+        }
+        if (characters[0] = 43) {
+            let index = 1;
+        }
+        if (index = currentLength) {
+            return 0;
+        }
+
+        // Accumulate negatively so the minimum Jack integer remains representable.
+        while (index < currentLength) {
+            let digit = characters[index] - 48;
+            if ((digit < 0) | (digit > 9)) {
+                return 0;
+            }
+            let result = Math.multiply(result, 10) - digit;
+            let index = index + 1;
+        }
+
+        if (negative) {
+            return result;
+        }
+        return 0 - result;
+    }
+
+    method void setInt(int value) {
+        var int remaining, needed, digit;
+        var boolean started;
+
+        let remaining = value;
+        if (remaining > 0) {
+            let remaining = 0 - remaining;
+        }
+        let needed = 1;
+        if (value < 0) {
+            let needed = 2;
+        }
+        if ((remaining < -9) | (remaining = -9)) {
+            let needed = needed + 1;
+        }
+        if ((remaining < -99) | (remaining = -99)) {
+            let needed = needed + 1;
+        }
+        if ((remaining < -999) | (remaining = -999)) {
+            let needed = needed + 1;
+        }
+        if ((remaining < -9999) | (remaining = -9999)) {
+            let needed = needed + 1;
+        }
+        if (needed > capacity) {
+            return;
+        }
+
+        let currentLength = 0;
+        if (value = 0) {
+            do appendChar(48);
+            return;
+        }
+        if (value < 0) {
+            do appendChar(45);
+        }
+
+        // Extract decimal digits from largest to smallest place value.
+        let started = false;
+        let digit = 0;
+        while ((remaining < -10000) | (remaining = -10000)) {
+            let remaining = remaining + 10000;
+            let digit = digit + 1;
+        }
+        if ((digit > 0) | started) {
+            do appendChar(digit + 48);
+            let started = true;
+        }
+        let digit = 0;
+        while ((remaining < -1000) | (remaining = -1000)) {
+            let remaining = remaining + 1000;
+            let digit = digit + 1;
+        }
+        if ((digit > 0) | started) {
+            do appendChar(digit + 48);
+            let started = true;
+        }
+        let digit = 0;
+        while ((remaining < -100) | (remaining = -100)) {
+            let remaining = remaining + 100;
+            let digit = digit + 1;
+        }
+        if ((digit > 0) | started) {
+            do appendChar(digit + 48);
+            let started = true;
+        }
+        let digit = 0;
+        while ((remaining < -10) | (remaining = -10)) {
+            let remaining = remaining + 10;
+            let digit = digit + 1;
+        }
+        if ((digit > 0) | started) {
+            do appendChar(digit + 48);
+        }
+        let digit = 0;
+        while (remaining < 0) {
+            let remaining = remaining + 1;
+            let digit = digit + 1;
+        }
+        do appendChar(digit + 48);
+        return;
+    }
+
+    function char backSpace() {
+        return 129;
+    }
+
+    function char doubleQuote() {
+        return 34;
+    }
+
+    function char newLine() {
+        return 128;
+    }
+}

@@ -127,6 +127,15 @@ zero, boundary, and overflow-related inputs.
 - Test empty strings, appending to capacity, mutation, erasure, and integer
   conversions.
 
+**Implemented:** `examples/jack-os/String.jack` provides the Chapter 12 API using
+the OS `Array` and `Math` classes. Invalid character indexes return zero or are
+ignored; appending at capacity is ignored, and `setInt` leaves the string unchanged
+if the complete value will not fit. `intValue` returns zero for empty or malformed
+text, and integer arithmetic follows the 16-bit behavior of the VM. The focused
+simulator test covers character operations, capacity, integer conversions,
+character constants, and disposal/reuse. This implementation and its test have not
+been run.
+
 **Complete when:** String operations work without depending on the example-only
 implementation.
 

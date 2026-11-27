@@ -1,0 +1,60 @@
+class Main {
+    static int textAddress, negativeLength, negativeValue, signCharacter, lastDigit;
+    static int positiveValue, smallFullLength, smallMutatedChar, smallInvalidChar;
+    static int smallLengthAfterErase, smallReappendedChar, smallLengthAfterShortSetInt;
+    static int smallCharAfterShortSetInt, emptyLength, emptyValue, badValue;
+    static int newlineCode, backspaceCode, quoteCode, replacementAddress, replacementLength;
+
+    function void main() {
+        var String text, small, empty, bad, replacement;
+
+        let text = String.new(6);
+        let textAddress = text;
+        do text.setInt(-32767 - 1);
+        let negativeLength = text.length();
+        let negativeValue = text.intValue();
+        let signCharacter = text.charAt(0);
+        let lastDigit = text.charAt(5);
+        do text.setInt(12345);
+        let positiveValue = text.intValue();
+
+        let small = String.new(2);
+        do small.appendChar(65);
+        do small.appendChar(66);
+        do small.appendChar(67);
+        let smallFullLength = small.length();
+        do small.setCharAt(1, 90);
+        let smallMutatedChar = small.charAt(1);
+        let smallInvalidChar = small.charAt(2);
+        do small.setCharAt(-1, 88);
+        do small.eraseLastChar();
+        do small.eraseLastChar();
+        do small.eraseLastChar();
+        let smallLengthAfterErase = small.length();
+        do small.appendChar(67);
+        let smallReappendedChar = small.charAt(0);
+        do small.setInt(123);
+        let smallLengthAfterShortSetInt = small.length();
+        let smallCharAfterShortSetInt = small.charAt(0);
+
+        let empty = String.new(0);
+        do empty.appendChar(65);
+        let emptyLength = empty.length();
+        let emptyValue = empty.intValue();
+
+        let bad = String.new(2);
+        do bad.appendChar(49);
+        do bad.appendChar(65);
+        let badValue = bad.intValue();
+
+        let newlineCode = String.newLine();
+        let backspaceCode = String.backSpace();
+        let quoteCode = String.doubleQuote();
+
+        do text.dispose();
+        let replacement = String.new(6);
+        let replacementAddress = replacement;
+        let replacementLength = replacement.length();
+        return;
+    }
+}
