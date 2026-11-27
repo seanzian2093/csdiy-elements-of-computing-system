@@ -105,32 +105,36 @@ fn word_bits(mut value: u16) -> Bits {
 #[cfg(test)]
 mod tests {
     use super::JackTestComputer;
-    use crate::virtual_machine::translator::VmFile;
 
     #[test]
-    fn compiles_and_runs_jack_with_an_additional_vm_runtime_file() {
+    fn compiles_and_runs_jack_with_the_memory_class() {
         let jack_sources = [
             include_str!("../examples/jack-os/tests/memory/Main.jack"),
             include_str!("../examples/jack-os/tests/memory/Sys.jack"),
+            include_str!("../examples/jack-os/Memory.jack"),
         ];
-        let runtime_files = [VmFile {
-            name: "Memory",
-            // Include a utf8 encoded file as string
-            source: include_str!("../examples/jack-runtime/Memory.vm"),
-        }];
-        let mut computer =
-            JackTestComputer::from_jack_sources(&jack_sources, &runtime_files).unwrap();
+        let mut computer = JackTestComputer::from_jack_sources(&jack_sources, &[]).unwrap();
 
-        computer.run_cycles(3000);
+        computer.run_cycles(10000);
 
-        assert_eq!(computer.read_static(0), 123);
-        assert_eq!(computer.read_static(1), 456);
+        // Read RAM at 16+index, where `Main` class's static variables are stored
+        assert_eq!(computer.read_static(0), 2050);
+        assert_eq!(computer.read_static(1), 2054);
+        assert_eq!(computer.read_static(2), 123);
+        assert_eq!(computer.read_static(3), 456);
+        assert_eq!(computer.read_static(4), 321);
+        assert_eq!(computer.read_static(5), 2050);
+        assert_eq!(computer.read_static(6), 789);
+        assert!(computer.read_static(7) > 0);
+        assert_eq!(computer.read_static(8), 0);
+        assert_eq!(computer.read_static(9), 0);
+        assert_eq!(computer.read_static(10), 0);
+        assert_eq!(computer.read_static(11), 0);
     }
 
     #[test]
     fn can_inspect_screen_pixels_and_inject_keyboard_events() {
-        let mut computer =
-            JackTestComputer::from_hack_assembly("@1\nD=A\n@SCREEN\nM=D").unwrap();
+        let mut computer = JackTestComputer::from_hack_assembly("@1\nD=A\n@SCREEN\nM=D").unwrap();
         computer.run_cycles(4);
         assert!(computer.screen_pixel(0, 0));
 

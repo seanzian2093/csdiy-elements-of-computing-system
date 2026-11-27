@@ -62,8 +62,21 @@ files and inspect its results without requiring manual simulator interaction.
 - Test ordinary RAM, heap allocation, adjacent allocations, and freeing/reusing a
   block.
 
-**Complete when:** Memory routines pass focused tests and arrays/objects can use the
-heap without overlapping the stack or screen memory.
+**Implemented:** `examples/jack-os/Memory.jack` provides direct RAM/device access,
+a heap beginning at RAM address 2048, and a first-fit free list. Blocks use a
+two-word header; freed blocks are reused whole, without splitting or coalescing.
+Invalid `peek` addresses return zero, invalid `poke` and `deAlloc` requests are
+ignored, and invalid or exhausted allocations return `null` because `Sys.error`
+has not been implemented yet. Zero-size allocations return a valid pointer with no
+payload. Heap growth stops before screen memory. The focused test covers RAM access,
+adjacent allocations, reuse, zero/negative/oversized allocations, and invalid
+addresses. Tests have not been run.
+
+The heap follows the conventional Hack layout beginning at 2048; it assumes the VM
+stack remains below that address. This allocator does not detect stack overflow.
+
+**Complete when:** Memory routines pass focused tests and allocations stay within
+the heap region below screen memory, assuming the VM stack remains below 2048.
 
 ### 3. Implement `Array`
 

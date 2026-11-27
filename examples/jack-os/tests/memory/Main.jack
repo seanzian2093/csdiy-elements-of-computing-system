@@ -1,14 +1,58 @@
 class Main {
-    static int firstValue, secondValue;
+    // The Rust test reads these statics by declaration order as indexes 0 through 11.
+    static int firstAddress, secondAddress, firstValue, secondValue;
+    static int ordinaryRamValue, reusedAddress, reusedValue, zeroAddress;
+    static int negativeAllocation, exhaustedAllocation;
+    static int invalidLowAddressValue, invalidHighAddressValue;
 
     function void main() {
-        var Array values;
+        var Array first, second, reused, zero, negative, exhausted;
 
-        let values = Memory.alloc(2);
-        let values[0] = 123;
-        let values[1] = 456;
-        let firstValue = values[0];
-        let secondValue = values[1];
+        // Each allocation has a two-word header. The first payload starts at
+        // 2048 + 2 = 2050; the next starts at 2050 + 2 payload words + 2 header
+        // words = 2054.
+
+        // asks for an allocation with room for 2 Hack words
+        let first = Memory.alloc(2);
+        let firstAddress = first;
+        // asks for an allocation with room for 3 Hack words
+        let second = Memory.alloc(3);
+        let secondAddress = second;
+
+        // Copy values back to statics so the Rust test can verify array reads.
+        let first[0] = 123;
+        let first[1] = 456;
+        let firstValue = first[0];
+        let secondValue = first[1];
+
+        // Verify that peek reads a RAM value written with poke.
+        do Memory.poke(100, 321);
+        let ordinaryRamValue = Memory.peek(100);
+
+        // A freed block is reused at its original address. Repeated and null
+        // deallocation requests are ignored.
+        do Memory.deAlloc(first);
+        do Memory.deAlloc(first);
+        do Memory.deAlloc(null);
+        let reused = Memory.alloc(1);
+        let reusedAddress = reused;
+        let reused[0] = 789;
+        let reusedValue = reused[0];
+
+        // A zero-size allocation has a non-null address; invalid and exhausted
+        // allocations return null, which is represented by zero.
+        let zero = Memory.alloc(0);
+        let zeroAddress = zero;
+        let negative = Memory.alloc(-1);
+        let negativeAllocation = negative;
+        let exhausted = Memory.alloc(20000);
+        let exhaustedAllocation = exhausted;
+
+        // Out-of-range writes are ignored, and out-of-range reads return zero.
+        do Memory.poke(-1, 777);
+        do Memory.poke(24577, 888);
+        let invalidLowAddressValue = Memory.peek(-1);
+        let invalidHighAddressValue = Memory.peek(24577);
         return;
     }
 }

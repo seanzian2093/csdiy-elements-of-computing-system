@@ -1,0 +1,115 @@
+// The heap starts at RAM[2048]. Each block has a two-word header containing
+// its payload capacity and its next free block.
+// Allocation uses first fit and reuses whole blocks without splitting or coalescing.
+class Memory {
+    static int heapNext, freeList;
+
+    function void init() {
+        let heapNext = 2048;
+        let freeList = 0;
+        return;
+    }
+
+    function int peek(int address) {
+        var Array location;
+
+        if ((address < 0) | (address > 24576)) {
+            return 0;
+        }
+
+        let location = address;
+        return location[0];
+    }
+
+    function void poke(int address, int value) {
+        var Array location;
+
+        if (address < 0) {
+            return;
+        }
+        if (address > 24576) {
+            return;
+        }
+
+        let location = address;
+        let location[0] = value;
+        return;
+    }
+
+    function Array alloc(int size) {
+        var int current, previous, nextBlock, blockAddress;
+        var Array block, previousBlock;
+
+        // A zero-size request returns a valid pointer to an empty allocation.
+        if (heapNext = 0) {
+            do Memory.init();
+        }
+        if (size < 0) {
+            return null;
+        }
+
+        let current = freeList;
+        let previous = 0;
+        while (current > 0) {
+            let block = current;
+            if ((block[0] = size) | (block[0] > size)) {
+                let nextBlock = block[1];
+                if (previous = 0) {
+                    let freeList = nextBlock;
+                } else {
+                    let previousBlock = previous;
+                    let previousBlock[1] = nextBlock;
+                }
+                let block[1] = -1;
+                return current + 2;
+            }
+
+            let previous = current;
+            let current = block[1];
+        }
+
+        if (size > (16384 - heapNext - 2)) {
+            return null;
+        }
+
+        let blockAddress = heapNext;
+        let heapNext = heapNext + size + 2;
+        let block = blockAddress;
+        let block[0] = size;
+        let block[1] = -1;
+        return blockAddress + 2;
+    }
+
+    function void deAlloc(Array object) {
+        var int blockAddress, blockSize;
+        var Array block;
+
+        if ((object < 2050) | (object > heapNext)) {
+            return;
+        }
+
+        let blockAddress = 2048;
+        while (blockAddress < heapNext) {
+            if (blockAddress > (heapNext - 2)) {
+                return;
+            }
+
+            let block = blockAddress;
+            let blockSize = block[0];
+            if ((blockSize < 0) | (blockSize > (heapNext - blockAddress - 2))) {
+                return;
+            }
+
+            if (blockAddress + 2 = object) {
+                if (block[1] = -1) {
+                    let block[1] = freeList;
+                    let freeList = blockAddress;
+                }
+                return;
+            }
+
+            let blockAddress = blockAddress + blockSize + 2;
+        }
+        return;
+    }
+}
