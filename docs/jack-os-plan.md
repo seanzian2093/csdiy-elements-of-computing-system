@@ -40,11 +40,12 @@ become confused with the smaller example implementations.
 - Keep each test focused on one OS class or behavior.
 
 **Implemented:** `src/test_support.rs` provides a shared simulator harness for
-compiling Jack sources with additional VM runtime files, running cycles, reading
+compiling Jack sources with additional VM runtime files, running a fixed number of
+cycles or until a Jack test sets a completion flag (with a cycle limit), reading
 static/RAM values, inspecting screen pixels, and injecting keyboard events.
 `examples/jack-os/tests/memory/` includes a focused Jack test program that stores
-array values in statics. Tests cover the harness pipeline and device access; they
-have not been run.
+array values in statics. Tests cover the harness pipeline and device access. The
+suite passed before adding completion flags; this change has not been rerun.
 
 **Complete when:** Tests can compile and execute a Jack program with supplied OS VM
 files and inspect its results without requiring manual simulator interaction.
@@ -70,7 +71,8 @@ ignored, and invalid or exhausted allocations return `null` because `Sys.error`
 has not been implemented yet. Zero-size allocations return a valid pointer with no
 payload. Heap growth stops before screen memory. The focused test covers RAM access,
 adjacent allocations, reuse, zero/negative/oversized allocations, and invalid
-addresses. Tests have not been run.
+addresses. The suite passed before adding completion flags; this change has not
+been rerun.
 
 The heap follows the conventional Hack layout beginning at 2048; it assumes the VM
 stack remains below that address. This allocator does not detect stack overflow.
@@ -87,7 +89,7 @@ the heap region below screen memory, assuming the VM stack remains below 2048.
 **Implemented:** `examples/jack-os/Array.jack` delegates allocation to `Memory.alloc`
 and disposal to `Memory.deAlloc`. A focused simulator test covers zero- and
 nonzero-sized arrays, reading and writing elements, and reusing a disposed block.
-Tests have not been run.
+The suite passed before adding completion flags; this change has not been rerun.
 
 **Complete when:** Jack programs can create and use arrays through the OS API.
 
@@ -101,6 +103,15 @@ Tests have not been run.
   dependency is intentional.
 - Define and test behavior for division by zero and values outside the supported
   result range.
+
+**Implemented:** `examples/jack-os/Math.jack` provides all planned routines. It uses
+repeated addition/subtraction for multiplication and division, and subtracts
+successive odd numbers for integer square root. Division by zero and square roots
+of negative values return zero. Arithmetic follows 16-bit wraparound, so the
+unrepresentable absolute value of -32768 and -32768 / -1 both remain -32768. A
+focused simulator test covers signed values, division by zero, overflow, and square
+root boundaries. The suite passed before adding completion flags; this change has
+not been rerun.
 
 **Complete when:** Arithmetic routines have focused tests for positive, negative,
 zero, boundary, and overflow-related inputs.

@@ -1,0 +1,33 @@
+class Main {
+    static int absNegative, absMinimum, minResult, maxResult;
+    static int productPositive, productNegative, productOverflow;
+    static int quotientPositive, quotientNegativeDividend, quotientNegativeDivisor;
+    static int quotientBothNegative, divideByZero, quotientBoundary;
+    static int sqrtZero, sqrtOne, sqrtTen, sqrtMaximum, sqrtNegative;
+
+    function void main() {
+        let absNegative = Math.abs(-12);
+        let absMinimum = Math.abs(-32767 - 1);
+        let minResult = Math.min(5, -3);
+        let maxResult = Math.max(5, 9);
+
+        let productPositive = Math.multiply(6, 7);
+        let productNegative = Math.multiply(-6, 7);
+        // Hack arithmetic wraps to 16 bits: 300 * 200 is stored as 60000.
+        let productOverflow = Math.multiply(300, 200);
+
+        let quotientPositive = Math.divide(20, 3);
+        let quotientNegativeDividend = Math.divide(-20, 3);
+        let quotientNegativeDivisor = Math.divide(20, -3);
+        let quotientBothNegative = Math.divide(-20, -3);
+        let divideByZero = Math.divide(1, 0);
+        let quotientBoundary = Math.divide(-32767 - 1, 32767);
+
+        let sqrtZero = Math.sqrt(0);
+        let sqrtOne = Math.sqrt(1);
+        let sqrtTen = Math.sqrt(10);
+        let sqrtMaximum = Math.sqrt(32767);
+        let sqrtNegative = Math.sqrt(-1);
+        return;
+    }
+}

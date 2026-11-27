@@ -48,6 +48,16 @@ impl JackTestComputer {
         }
     }
 
+    pub(crate) fn run_until_static_nonzero(&mut self, index: usize, max_cycles: usize) -> bool {
+        for _ in 0..max_cycles {
+            if self.read_static(index) != 0 {
+                return true;
+            }
+            self.computer.tick(false);
+        }
+        self.read_static(index) != 0
+    }
+
     /// Reads a static variable by its symbol index in the assembler's RAM table.
     ///
     /// Static variables are assigned addresses starting at RAM[16]. Tests should
@@ -115,7 +125,10 @@ mod tests {
         ];
         let mut computer = JackTestComputer::from_jack_sources(&jack_sources, &[]).unwrap();
 
-        computer.run_cycles(10000);
+        assert!(
+            computer.run_until_static_nonzero(12, 10000),
+            "Memory test did not set its completion flag"
+        );
 
         // Read RAM at 16+index, where `Main` class's static variables are stored
         assert_eq!(computer.read_static(0), 2050);
@@ -142,7 +155,10 @@ mod tests {
         ];
         let mut computer = JackTestComputer::from_jack_sources(&jack_sources, &[]).unwrap();
 
-        computer.run_cycles(10000);
+        assert!(
+            computer.run_until_static_nonzero(7, 10000),
+            "Array test did not set its completion flag"
+        );
 
         assert_eq!(computer.read_static(0), 2050);
         assert_eq!(computer.read_static(1), 2054);
@@ -151,6 +167,40 @@ mod tests {
         assert!(computer.read_static(4) > 0);
         assert_eq!(computer.read_static(5), 2054);
         assert_eq!(computer.read_static(6), 789);
+    }
+
+    #[test]
+    fn runs_jack_math_operations() {
+        let jack_sources = [
+            include_str!("../examples/jack-os/tests/math/Main.jack"),
+            include_str!("../examples/jack-os/tests/math/Sys.jack"),
+            include_str!("../examples/jack-os/Math.jack"),
+        ];
+        let mut computer = JackTestComputer::from_jack_sources(&jack_sources, &[]).unwrap();
+
+        assert!(
+            computer.run_until_static_nonzero(18, 100000),
+            "Math test did not set its completion flag"
+        );
+
+        assert_eq!(computer.read_static(0), 12);
+        assert_eq!(computer.read_static(1), 32768);
+        assert_eq!(computer.read_static(2), 65533);
+        assert_eq!(computer.read_static(3), 9);
+        assert_eq!(computer.read_static(4), 42);
+        assert_eq!(computer.read_static(5), 65494);
+        assert_eq!(computer.read_static(6), 60000);
+        assert_eq!(computer.read_static(7), 6);
+        assert_eq!(computer.read_static(8), 65530);
+        assert_eq!(computer.read_static(9), 65530);
+        assert_eq!(computer.read_static(10), 6);
+        assert_eq!(computer.read_static(11), 0);
+        assert_eq!(computer.read_static(12), 65535);
+        assert_eq!(computer.read_static(13), 0);
+        assert_eq!(computer.read_static(14), 1);
+        assert_eq!(computer.read_static(15), 3);
+        assert_eq!(computer.read_static(16), 181);
+        assert_eq!(computer.read_static(17), 0);
     }
 
     #[test]
