@@ -21,6 +21,7 @@ class Screen {
     }
 
     function void drawPixel(int x, int y) {
+        var Array screenWord;
         var int rowOffset, wordColumn, bitIndex;
         var int wordAddress, mask, word;
 
@@ -91,15 +92,126 @@ class Screen {
             let mask = mask + mask;
         }
 
-        let word = Memory.peek(wordAddress);
+        let screenWord = wordAddress;
+        let word = screenWord[0];
         if (currentColor) {
             if ((word & mask) = 0) {
-                do Memory.poke(wordAddress, word + mask);
+                let screenWord[0] = word + mask;
             }
         } else {
             if ((word & mask) = mask) {
-                do Memory.poke(wordAddress, word - mask);
+                let screenWord[0] = word - mask;
             }
+        }
+        return;
+    }
+
+    function void drawPixelRow(int x, int y, int pixels) {
+        var Array screenWord;
+        var int rowOffset, wordColumn, bitIndex;
+        var int wordAddress, mask, rowMask, word;
+
+        // Combine adjacent glyph pixels into one screen-word update when possible.
+        if (pixels = 0) {
+            return;
+        }
+        if (x < 0) {
+            return;
+        }
+        if (x > 509) {
+            return;
+        }
+        if (y < 0) {
+            return;
+        }
+        if (y > 255) {
+            return;
+        }
+
+        let wordColumn = 0;
+        let bitIndex = x;
+        if (bitIndex > 255) {
+            let bitIndex = bitIndex - 256;
+            let wordColumn = wordColumn + 16;
+        }
+        if (bitIndex > 127) {
+            let bitIndex = bitIndex - 128;
+            let wordColumn = wordColumn + 8;
+        }
+        if (bitIndex > 63) {
+            let bitIndex = bitIndex - 64;
+            let wordColumn = wordColumn + 4;
+        }
+        if (bitIndex > 31) {
+            let bitIndex = bitIndex - 32;
+            let wordColumn = wordColumn + 2;
+        }
+        if (bitIndex > 15) {
+            let bitIndex = bitIndex - 16;
+            let wordColumn = wordColumn + 1;
+        }
+
+        if (bitIndex > 13) {
+            if ((pixels & 4) > 0) {
+                do Screen.drawPixel(x, y);
+            }
+            if ((pixels & 2) > 0) {
+                do Screen.drawPixel(x + 1, y);
+            }
+            if ((pixels & 1) > 0) {
+                do Screen.drawPixel(x + 2, y);
+            }
+            return;
+        }
+
+        let rowOffset = y;
+        let rowOffset = rowOffset + rowOffset;
+        let rowOffset = rowOffset + rowOffset;
+        let rowOffset = rowOffset + rowOffset;
+        let rowOffset = rowOffset + rowOffset;
+        let rowOffset = rowOffset + rowOffset;
+        let wordAddress = 16384 + rowOffset + wordColumn;
+
+        let mask = 1;
+        if (bitIndex > 7) {
+            let mask = 256;
+            let bitIndex = bitIndex - 8;
+        }
+        if (bitIndex > 3) {
+            let mask = mask + mask;
+            let mask = mask + mask;
+            let mask = mask + mask;
+            let mask = mask + mask;
+            let bitIndex = bitIndex - 4;
+        }
+        if (bitIndex > 1) {
+            let mask = mask + mask;
+            let mask = mask + mask;
+            let bitIndex = bitIndex - 2;
+        }
+        if (bitIndex > 0) {
+            let mask = mask + mask;
+        }
+
+        let rowMask = 0;
+        if ((pixels & 4) > 0) {
+            let rowMask = rowMask + mask;
+        }
+        let mask = mask + mask;
+        if ((pixels & 2) > 0) {
+            let rowMask = rowMask + mask;
+        }
+        let mask = mask + mask;
+        if ((pixels & 1) > 0) {
+            let rowMask = rowMask + mask;
+        }
+
+        let screenWord = wordAddress;
+        let word = screenWord[0];
+        if (currentColor) {
+            let screenWord[0] = word | rowMask;
+        } else {
+            let screenWord[0] = word - (word & rowMask);
         }
         return;
     }

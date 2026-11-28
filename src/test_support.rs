@@ -338,7 +338,7 @@ mod tests {
             include_str!("../examples/jack-os/Array.jack"),
             include_str!("../examples/jack-os/Memory.jack"),
             include_str!("../examples/jack-os/Math.jack"),
-            include_str!("../examples/jack-os/Screen.jack"),
+            include_str!("../examples/jack-os/ascii/Screen.jack"),
         ];
         let mut computer = JackTestComputer::from_jack_sources(&jack_sources, &[]).unwrap();
 

@@ -254,3 +254,22 @@ coordinates initialization and starts applications.
 The textbook describes the OS as eight related classes and recommends testing each
 class in isolation before running a full application. This plan follows that
 incremental approach; a complete Jack OS is larger than the current example runtime.
+
+## Running a Jack program on the virtual screen
+
+Run the ASCII example from the repository root:
+
+```sh
+cargo run -- --jack examples/jack-os/ascii
+```
+
+The first `--` is Cargo's separator: it passes the remaining arguments to this
+project's executable. The `--jack` flag selects the Jack-program workflow, and
+the final argument is the directory containing the `.jack` files. The runner
+compiles those files, adds the standard Memory, Array, Math, String, Screen, and
+Output classes, then translates and assembles the program before opening the
+simulator window. It also adds the standard `Sys` class if the directory does
+not define one. Close the window to stop the simulator.
+
+Without `--jack`, `cargo run` keeps its existing behavior: it runs the default
+Hack assembly example, or the assembly file supplied as the program argument.

@@ -145,16 +145,12 @@ class Output {
     }
 
     function void clearGlyph(int x, int y) {
-        var int row, column;
+        var int row;
 
         do Screen.setColor(false);
         let row = 0;
         while (row < 5) {
-            let column = 0;
-            while (column < 3) {
-                do Screen.drawPixel(x + column, y + row);
-                let column = column + 1;
-            }
+            do Screen.drawPixelRow(x, y + row, 7);
             let row = row + 1;
         }
         do Screen.setColor(true);
@@ -162,18 +158,24 @@ class Output {
     }
 
     function void drawGlyph(int glyph, int x, int y) {
-        var int row, column, mask;
+        var int row, column, mask, rowPixels, pixelMask;
 
         let mask = 1;
         let row = 4;
         while (row > -1) {
+            let rowPixels = 0;
+            let pixelMask = 1;
             let column = 2;
             while (column > -1) {
                 if ((glyph & mask) > 0) {
-                    do Screen.drawPixel(x + column, y + row);
+                    let rowPixels = rowPixels + pixelMask;
                 }
                 let mask = mask + mask;
+                let pixelMask = pixelMask + pixelMask;
                 let column = column - 1;
+            }
+            if (rowPixels > 0) {
+                do Screen.drawPixelRow(x, y + row, rowPixels);
             }
             let row = row - 1;
         }

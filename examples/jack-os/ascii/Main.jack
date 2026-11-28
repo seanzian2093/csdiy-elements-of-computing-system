@@ -1,0 +1,24 @@
+class Main {
+    function void main() {
+        var String letters;
+        var int character;
+
+        let letters = String.new(52);
+
+        let character = 65;
+        while (character < 91) {
+            do letters.appendChar(character);
+            let character = character + 1;
+        }
+
+        let character = 97;
+        while (character < 123) {
+            do letters.appendChar(character);
+            let character = character + 1;
+        }
+
+        do Output.printString(letters);
+        do letters.dispose();
+        return;
+    }
+}
