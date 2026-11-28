@@ -113,7 +113,7 @@
 
 use crate::gate::{Bit, Bits, WORD_SIZE, alu};
 use crate::sequential::{Address14, Counter, RAM16k, Register16};
-use minifb::{Window, WindowOptions};
+use minifb::{Key, Window, WindowOptions};
 
 pub use crate::sequential::{Address15, ROM32K, ROM32k, Rom32k};
 
@@ -198,12 +198,13 @@ pub struct ScreenWindow {
 
 impl ScreenWindow {
     pub fn new() -> Result<Self, minifb::Error> {
-        let window = Window::new(
+        let mut window = Window::new(
             "Hack Screen",
             SCREEN_WIDTH,
             SCREEN_HEIGHT,
             WindowOptions::default(),
         )?;
+        window.set_target_fps(0);
 
         Ok(Self {
             window,
@@ -230,16 +231,146 @@ impl ScreenWindow {
             .update_with_buffer(&self.pixels, SCREEN_WIDTH, SCREEN_HEIGHT)
     }
 
+    /// Polls host events and copies the held host key into the emulated keyboard.
+    pub fn poll_keyboard(&mut self, keyboard: &mut Keyboard) {
+        self.window.update();
+        let keys = self.window.get_keys();
+        let shift_is_down = keys.contains(&Key::LeftShift) || keys.contains(&Key::RightShift);
+        let key_code = keys
+            .into_iter()
+            .find_map(|key| key_to_hack_key_code(key, shift_is_down));
+
+        if let Some(key_code) = key_code {
+            keyboard.press_key(word_from_u16(key_code));
+        } else {
+            keyboard.release_key();
+        }
+    }
+
     pub fn is_open(&self) -> bool {
         self.window.is_open()
     }
+}
+
+fn key_to_hack_key_code(key: Key, shift_is_down: bool) -> Option<u16> {
+    let letter = match key {
+        Key::A => Some('a'),
+        Key::B => Some('b'),
+        Key::C => Some('c'),
+        Key::D => Some('d'),
+        Key::E => Some('e'),
+        Key::F => Some('f'),
+        Key::G => Some('g'),
+        Key::H => Some('h'),
+        Key::I => Some('i'),
+        Key::J => Some('j'),
+        Key::K => Some('k'),
+        Key::L => Some('l'),
+        Key::M => Some('m'),
+        Key::N => Some('n'),
+        Key::O => Some('o'),
+        Key::P => Some('p'),
+        Key::Q => Some('q'),
+        Key::R => Some('r'),
+        Key::S => Some('s'),
+        Key::T => Some('t'),
+        Key::U => Some('u'),
+        Key::V => Some('v'),
+        Key::W => Some('w'),
+        Key::X => Some('x'),
+        Key::Y => Some('y'),
+        Key::Z => Some('z'),
+        _ => None,
+    };
+
+    if let Some(letter) = letter {
+        return Some(if shift_is_down {
+            letter.to_ascii_uppercase() as u16
+        } else {
+            letter as u16
+        });
+    }
+
+    match key {
+        Key::Key0 => Some(if shift_is_down { 41 } else { 48 }),
+        Key::Key1 => Some(if shift_is_down { 33 } else { 49 }),
+        Key::Key2 => Some(if shift_is_down { 64 } else { 50 }),
+        Key::Key3 => Some(if shift_is_down { 35 } else { 51 }),
+        Key::Key4 => Some(if shift_is_down { 36 } else { 52 }),
+        Key::Key5 => Some(if shift_is_down { 37 } else { 53 }),
+        Key::Key6 => Some(if shift_is_down { 94 } else { 54 }),
+        Key::Key7 => Some(if shift_is_down { 38 } else { 55 }),
+        Key::Key8 => Some(if shift_is_down { 42 } else { 56 }),
+        Key::Key9 => Some(if shift_is_down { 40 } else { 57 }),
+        Key::Apostrophe => Some(if shift_is_down { 34 } else { 39 }),
+        Key::Backquote => Some(if shift_is_down { 126 } else { 96 }),
+        Key::Backslash => Some(if shift_is_down { 124 } else { 92 }),
+        Key::Comma => Some(if shift_is_down { 60 } else { 44 }),
+        Key::Equal => Some(if shift_is_down { 43 } else { 61 }),
+        Key::LeftBracket => Some(if shift_is_down { 123 } else { 91 }),
+        Key::Minus => Some(if shift_is_down { 95 } else { 45 }),
+        Key::Period => Some(if shift_is_down { 62 } else { 46 }),
+        Key::RightBracket => Some(if shift_is_down { 125 } else { 93 }),
+        Key::Semicolon => Some(if shift_is_down { 58 } else { 59 }),
+        Key::Slash => Some(if shift_is_down { 63 } else { 47 }),
+        Key::Space => Some(32),
+        Key::Tab => Some(9),
+        Key::Enter | Key::NumPadEnter => Some(128),
+        Key::Backspace => Some(129),
+        Key::Left => Some(130),
+        Key::Up => Some(131),
+        Key::Right => Some(132),
+        Key::Down => Some(133),
+        Key::Home => Some(134),
+        Key::End => Some(135),
+        Key::PageUp => Some(136),
+        Key::PageDown => Some(137),
+        Key::Insert => Some(138),
+        Key::Delete => Some(139),
+        Key::Escape => Some(140),
+        Key::F1 => Some(141),
+        Key::F2 => Some(142),
+        Key::F3 => Some(143),
+        Key::F4 => Some(144),
+        Key::F5 => Some(145),
+        Key::F6 => Some(146),
+        Key::F7 => Some(147),
+        Key::F8 => Some(148),
+        Key::F9 => Some(149),
+        Key::F10 => Some(150),
+        Key::F11 => Some(151),
+        Key::F12 => Some(152),
+        Key::NumPad0 => Some(48),
+        Key::NumPad1 => Some(49),
+        Key::NumPad2 => Some(50),
+        Key::NumPad3 => Some(51),
+        Key::NumPad4 => Some(52),
+        Key::NumPad5 => Some(53),
+        Key::NumPad6 => Some(54),
+        Key::NumPad7 => Some(55),
+        Key::NumPad8 => Some(56),
+        Key::NumPad9 => Some(57),
+        Key::NumPadDot => Some(46),
+        Key::NumPadSlash => Some(47),
+        Key::NumPadAsterisk => Some(42),
+        Key::NumPadMinus => Some(45),
+        Key::NumPadPlus => Some(43),
+        _ => None,
+    }
+}
+
+fn word_from_u16(mut value: u16) -> Bits {
+    std::array::from_fn(|_| {
+        let bit = value % 2 == 1;
+        value /= 2;
+        bit
+    })
 }
 
 /// Memory-mapped keyboard input.
 ///
 /// The output is the Hack key code for the currently pressed key, or zero when
 /// no key is pressed.
-// TODO: Connect host keyboard events to Hack key codes when the computer is integrated.
 pub struct Keyboard {
     key_code: Bits,
 }
@@ -724,6 +855,20 @@ mod tests {
 
         keyboard.release_key();
         assert_eq!(keyboard.read(), [false; WORD_SIZE]);
+    }
+
+    #[test]
+    fn host_keys_map_to_hack_ascii_and_special_key_codes() {
+        assert_eq!(key_to_hack_key_code(Key::A, false), Some(97));
+        assert_eq!(key_to_hack_key_code(Key::A, true), Some(65));
+        assert_eq!(key_to_hack_key_code(Key::Key1, false), Some(49));
+        assert_eq!(key_to_hack_key_code(Key::Key1, true), Some(33));
+        assert_eq!(key_to_hack_key_code(Key::Enter, false), Some(128));
+        assert_eq!(key_to_hack_key_code(Key::Backspace, false), Some(129));
+        assert_eq!(key_to_hack_key_code(Key::Left, false), Some(130));
+        assert_eq!(key_to_hack_key_code(Key::F12, false), Some(152));
+        assert_eq!(key_to_hack_key_code(Key::LeftShift, true), None);
+        assert_eq!(word_from_u16(65), word("0000_0000_0100_0001"));
     }
 
     #[test]

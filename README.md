@@ -74,14 +74,38 @@ cargo run -- --jack examples/jack-os/ascii
 The Jack source directory contains the application and may include its own
 `Sys.jack` entry point. The runner compiles those files, adds the standard
 Memory, Array, Math, String, Screen, and Output classes unless the directory
-provides its own class, and adds the standard `Sys` class if needed. It then
-translates the VM code, assembles it, and opens the simulator screen. Other Jack
-classes in the directory are compiled as application code.
+provides its own class. It also adds the standard Keyboard and `Sys` classes if
+the directory does not provide them. It then translates the VM code, assembles
+it, and opens the simulator screen. Other Jack classes in the directory are
+compiled as application code.
 
 Jack mode simulates larger cycle batches and skips the assembly runner's frame
 delay so software-rendered output is not artificially throttled.
+
+In Jack mode, the simulator polls host keyboard events every 1,000 simulated
+cycles. The first supported held key is passed to the Jack keyboard device;
+releasing it returns the device value to zero. Letters use lowercase unless
+Shift is held, and the number-row keys produce their shifted punctuation with
+Shift. Enter, Backspace, arrows, navigation keys, and F1-F12 use the Hack
+keyboard key codes.
 
 The demo prints the uppercase and lowercase English alphabet with
 `Output.printString`. The current screen font renders lowercase letters as
 uppercase. Its directory supplies a compact Screen class that batches text
 glyph rows, avoiding the unused drawing routines in the full OS Screen class.
+
+To try the Jack keyboard utilities, run:
+
+```sh
+cargo run -- --jack examples/jack-os/keyboard-demo
+```
+
+Click the simulator window. When prompted, hold a key briefly and release it.
+Type a line and press Enter, then enter an integer and press Enter. The program uses
+`Keyboard.readChar`, `Keyboard.readLine`, and `Keyboard.readInt`, and displays
+the values it received. Releasing each key is necessary because the Jack
+keyboard routines wait for a key press and release before returning.
+This demo provides a smaller `Output` class with a limited font and a minimal
+`Sys` class to keep the combined program within Hack's instruction ROM limit.
+The font includes letters, digits, spaces, colons, and minus signs; unrecognized
+characters are shown as question marks.

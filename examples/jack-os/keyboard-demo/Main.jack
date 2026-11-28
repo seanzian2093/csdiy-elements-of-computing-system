@@ -1,0 +1,30 @@
+class Main {
+    function void main() {
+        var char character;
+        var String line;
+        var int number;
+
+        do Output.printString("Press a key: ");
+        let character = Keyboard.readChar();
+        do Output.println();
+
+        do Output.printString("Type a line: ");
+        let line = Keyboard.readLine(null);
+        do Output.println();
+
+        let number = Keyboard.readInt("Enter a number: ");
+        do Output.println();
+
+        do Output.printString("You pressed: ");
+        do Output.printChar(character);
+        do Output.println();
+        do Output.printString("You typed: ");
+        do Output.printString(line);
+        do Output.println();
+        do Output.printString("Number: ");
+        do Output.printInt(number);
+
+        do line.dispose();
+        return;
+    }
+}

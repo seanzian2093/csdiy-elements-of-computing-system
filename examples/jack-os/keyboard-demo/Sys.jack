@@ -1,0 +1,11 @@
+class Sys {
+    function void init() {
+        do Memory.init();
+        do Math.init();
+        do Output.init();
+        do Main.main();
+        while (true) {
+        }
+        return;
+    }
+}

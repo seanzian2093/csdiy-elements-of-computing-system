@@ -13,6 +13,7 @@ use std::time::Duration;
 const DEFAULT_PROGRAM: &str = "examples/Checkerboard.asm";
 const CYCLES_PER_FRAME: usize = 10_000;
 const JACK_CYCLES_PER_FRAME: usize = 100_000;
+const JACK_CYCLES_PER_KEYBOARD_POLL: usize = 1_000;
 
 fn main() -> Result<(), Box<dyn Error>> {
     let arguments: Vec<_> = std::env::args_os().skip(1).collect();
@@ -40,10 +41,27 @@ fn main() -> Result<(), Box<dyn Error>> {
     };
 
     while window.is_open() {
-        for _ in 0..cycles_per_frame {
-            computer.tick(false);
+        let mut cycles_remaining = cycles_per_frame;
+        while cycles_remaining > 0 && window.is_open() {
+            let cycles_to_run =
+                if is_jack_program && cycles_remaining > JACK_CYCLES_PER_KEYBOARD_POLL {
+                    JACK_CYCLES_PER_KEYBOARD_POLL
+                } else {
+                    cycles_remaining
+                };
+            for _ in 0..cycles_to_run {
+                computer.tick(false);
+            }
+            cycles_remaining -= cycles_to_run;
+
+            if is_jack_program {
+                window.poll_keyboard(computer.memory_mut().keyboard_mut());
+            }
         }
 
+        if !window.is_open() {
+            break;
+        }
         window.update(computer.memory().screen())?;
         if !is_jack_program {
             std::thread::sleep(Duration::from_millis(16));
@@ -91,7 +109,7 @@ fn load_jack_directory(directory: &Path) -> Result<Vec<Bits>, Box<dyn Error>> {
 
     let os_directory = Path::new(env!("CARGO_MANIFEST_DIR")).join("examples/jack-os");
     for class_name in [
-        "Memory", "Array", "Math", "String", "Screen", "Output", "Sys",
+        "Memory", "Array", "Math", "String", "Screen", "Output", "Keyboard", "Sys",
     ] {
         if !contains_class(class_name) {
             jack_sources.push(fs::read_to_string(
