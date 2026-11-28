@@ -1,0 +1,11 @@
+class Sys {
+    static boolean completed;
+
+    function void init() {
+        do Main.main();
+        let completed = true;
+        while (true) {
+        }
+        return;
+    }
+}

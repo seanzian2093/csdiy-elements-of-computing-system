@@ -147,6 +147,16 @@ implementation.
 - Handle coordinate limits and avoid arithmetic overflow in drawing algorithms.
 - Test the screen memory map and boundary coordinates by inspecting simulator pixels.
 
+**Implemented:** `examples/jack-os/Screen.jack` implements the Chapter 12 color,
+clear, pixel, line, filled-rectangle, and circle operations. Pixel reads and writes
+use `Memory.peek` and `Memory.poke`; `clearScreen` writes the contiguous screen
+memory range directly. Invalid coordinates are ignored; circles with radii above
+255 are ignored to keep drawing arithmetic within range. A simulator test checks
+color changes, screen corners, and shape pixels. Clearing is covered by a
+separate ignored simulator test because the Jack implementation writes all 8,192
+screen words and the cycle-level simulator makes that test slow. Run it explicitly
+with `cargo test runs_jack_screen_clear -- --ignored`. Neither test has been run.
+
 **Complete when:** Drawing routines modify the expected screen pixels in the
 simulator.
 

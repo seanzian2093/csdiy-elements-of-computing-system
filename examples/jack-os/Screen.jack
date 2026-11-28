@@ -1,0 +1,238 @@
+class Screen {
+    static boolean currentColor;
+
+    function void clearScreen() {
+        var Array screen;
+        var int index;
+
+        // Screen RAM is contiguous, so clear the mapped range in one loop.
+        let screen = 16384;
+        let index = 0;
+        while (index < 8192) {
+            let screen[index] = 0;
+            let index = index + 1;
+        }
+        return;
+    }
+
+    function void setColor(boolean color) {
+        let currentColor = color;
+        return;
+    }
+
+    function void drawPixel(int x, int y) {
+        var int rowOffset, wordColumn, bitIndex, maskIndex;
+        var int wordAddress, mask, word;
+
+        if (x < 0) {
+            return;
+        }
+        if (x > 511) {
+            return;
+        }
+        if (y < 0) {
+            return;
+        }
+        if (y > 255) {
+            return;
+        }
+
+        // Five doublings calculate 32 words per screen row.
+        let rowOffset = y;
+        let rowOffset = rowOffset + rowOffset;
+        let rowOffset = rowOffset + rowOffset;
+        let rowOffset = rowOffset + rowOffset;
+        let rowOffset = rowOffset + rowOffset;
+        let rowOffset = rowOffset + rowOffset;
+
+        let wordColumn = 0;
+        let bitIndex = x;
+        while (bitIndex > 15) {
+            let bitIndex = bitIndex - 16;
+            let wordColumn = wordColumn + 1;
+        }
+
+        let wordAddress = 16384 + rowOffset + wordColumn;
+        let mask = 1;
+        let maskIndex = 0;
+        while (maskIndex < bitIndex) {
+            let mask = mask + mask;
+            let maskIndex = maskIndex + 1;
+        }
+
+        let word = Memory.peek(wordAddress);
+        if (currentColor) {
+            if ((word & mask) = 0) {
+                do Memory.poke(wordAddress, word + mask);
+            }
+        } else {
+            if ((word & mask) = mask) {
+                do Memory.poke(wordAddress, word - mask);
+            }
+        }
+        return;
+    }
+
+    function void drawLine(int x1, int y1, int x2, int y2) {
+        var int x, y, dx, dy, stepX, stepY, error, doubledError;
+
+        if (x1 < 0) {
+            return;
+        }
+        if (x1 > 511) {
+            return;
+        }
+        if (x2 < 0) {
+            return;
+        }
+        if (x2 > 511) {
+            return;
+        }
+        if (y1 < 0) {
+            return;
+        }
+        if (y1 > 255) {
+            return;
+        }
+        if (y2 < 0) {
+            return;
+        }
+        if (y2 > 255) {
+            return;
+        }
+
+        let x = x1;
+        let y = y1;
+        let dx = x2 - x1;
+        if (dx < 0) {
+            let dx = 0 - dx;
+        }
+        let dy = y2 - y1;
+        if (dy < 0) {
+            let dy = 0 - dy;
+        }
+
+        let stepX = 1;
+        if (x1 > x2) {
+            let stepX = -1;
+        }
+        let stepY = 1;
+        if (y1 > y2) {
+            let stepY = -1;
+        }
+
+        let error = dx - dy;
+        while (true) {
+            do Screen.drawPixel(x, y);
+            if ((x = x2) & (y = y2)) {
+                return;
+            }
+
+            let doubledError = error + error;
+            if (doubledError > (0 - dy)) {
+                let error = error - dy;
+                let x = x + stepX;
+            }
+            if (doubledError < dx) {
+                let error = error + dx;
+                let y = y + stepY;
+            }
+        }
+        return;
+    }
+
+    function void drawRectangle(int x1, int y1, int x2, int y2) {
+        var int left, right, top, bottom, row;
+
+        if (x1 < 0) {
+            return;
+        }
+        if (x1 > 511) {
+            return;
+        }
+        if (x2 < 0) {
+            return;
+        }
+        if (x2 > 511) {
+            return;
+        }
+        if (y1 < 0) {
+            return;
+        }
+        if (y1 > 255) {
+            return;
+        }
+        if (y2 < 0) {
+            return;
+        }
+        if (y2 > 255) {
+            return;
+        }
+
+        let left = x1;
+        let right = x2;
+        if (x2 < x1) {
+            let left = x2;
+            let right = x1;
+        }
+        let top = y1;
+        let bottom = y2;
+        if (y2 < y1) {
+            let top = y2;
+            let bottom = y1;
+        }
+
+        let row = top;
+        while ((row < bottom) | (row = bottom)) {
+            do Screen.drawLine(left, row, right, row);
+            let row = row + 1;
+        }
+        return;
+    }
+
+    function void drawCircle(int x, int y, int radius) {
+        var int xOffset, yOffset, decision;
+
+        if (x < 0) {
+            return;
+        }
+        if (x > 511) {
+            return;
+        }
+        if (y < 0) {
+            return;
+        }
+        if (y > 255) {
+            return;
+        }
+        if (radius < 0) {
+            return;
+        }
+        if (radius > 255) {
+            return;
+        }
+
+        let xOffset = 0;
+        let yOffset = radius;
+        let decision = 1 - radius;
+        while ((xOffset < yOffset) | (xOffset = yOffset)) {
+            do Screen.drawPixel(x + xOffset, y + yOffset);
+            do Screen.drawPixel(x - xOffset, y + yOffset);
+            do Screen.drawPixel(x + xOffset, y - yOffset);
+            do Screen.drawPixel(x - xOffset, y - yOffset);
+            do Screen.drawPixel(x + yOffset, y + xOffset);
+            do Screen.drawPixel(x - yOffset, y + xOffset);
+            do Screen.drawPixel(x + yOffset, y - xOffset);
+            do Screen.drawPixel(x - yOffset, y - xOffset);
+
+            let xOffset = xOffset + 1;
+            if (decision < 0) {
+                let decision = decision + xOffset + xOffset + 1;
+            } else {
+                let yOffset = yOffset - 1;
+                let decision = decision + xOffset - yOffset + xOffset - yOffset + 1;
+            }
+        }
+        return;
+    }
+}

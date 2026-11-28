@@ -255,6 +255,54 @@ mod tests {
     }
 
     #[test]
+    fn runs_jack_screen_operations() {
+        let jack_sources = [
+            include_str!("../examples/jack-os/tests/screen/Main.jack"),
+            include_str!("../examples/jack-os/tests/screen/Sys.jack"),
+            include_str!("../examples/jack-os/Screen.jack"),
+            include_str!("../examples/jack-os/Memory.jack"),
+        ];
+        let mut computer = JackTestComputer::from_jack_sources(&jack_sources, &[]).unwrap();
+
+        assert!(
+            // 83.54s
+            computer.run_until_static_nonzero(0, 1000000),
+            "Screen test did not set its completion flag"
+        );
+
+        assert!(!computer.screen_pixel(0, 0));
+        assert!(computer.screen_pixel(511, 255));
+        assert!(computer.screen_pixel(2, 5));
+        assert!(computer.screen_pixel(4, 5));
+        assert!(computer.screen_pixel(8, 8));
+        assert!(computer.screen_pixel(9, 9));
+        assert!(computer.screen_pixel(11, 10));
+        assert!(computer.screen_pixel(14, 13));
+        assert!(computer.screen_pixel(20, 18));
+        assert!(computer.screen_pixel(22, 20));
+        assert!(!computer.screen_pixel(20, 20));
+    }
+
+    #[test]
+    #[ignore = "clearScreen writes all 8,192 screen words through the cycle-level simulator"]
+    fn runs_jack_screen_clear() {
+        let jack_sources = [
+            include_str!("../examples/jack-os/tests/screen/clear/Main.jack"),
+            include_str!("../examples/jack-os/tests/screen/Sys.jack"),
+            include_str!("../examples/jack-os/Screen.jack"),
+            include_str!("../examples/jack-os/Memory.jack"),
+        ];
+        let mut computer = JackTestComputer::from_jack_sources(&jack_sources, &[]).unwrap();
+
+        assert!(
+            computer.run_until_static_nonzero(0, 1000000),
+            "Screen clear test did not set its completion flag"
+        );
+
+        assert!(!computer.screen_pixel(100, 100));
+    }
+
+    #[test]
     fn can_inspect_screen_pixels_and_inject_keyboard_events() {
         let mut computer = JackTestComputer::from_hack_assembly("@1\nD=A\n@SCREEN\nM=D").unwrap();
         computer.run_cycles(4);

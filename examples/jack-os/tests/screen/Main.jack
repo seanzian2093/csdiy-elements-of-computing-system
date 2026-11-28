@@ -1,0 +1,20 @@
+class Main {
+    function void main() {
+        do Screen.setColor(true);
+        do Screen.drawPixel(0, 0);
+        do Screen.drawPixel(511, 255);
+        do Screen.drawPixel(-1, 0);
+        do Screen.drawPixel(512, 0);
+        do Screen.drawPixel(0, 256);
+        do Screen.drawLine(1, 5, 4, 5);
+        do Screen.drawLine(7, 7, 9, 9);
+        do Screen.drawRectangle(10, 10, 12, 11);
+        do Screen.drawRectangle(15, 13, 14, 12);
+        do Screen.drawCircle(20, 20, 2);
+        do Screen.drawCircle(20, 20, 256);
+
+        do Screen.setColor(false);
+        do Screen.drawPixel(0, 0);
+        return;
+    }
+}
