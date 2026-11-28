@@ -1,0 +1,11 @@
+class Main {
+    static int stage;
+
+    function void main() {
+        let stage = 1;
+        do Sys.wait(3);
+        do Sys.wait(-1);
+        let stage = 2;
+        return;
+    }
+}

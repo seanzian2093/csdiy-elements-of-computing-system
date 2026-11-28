@@ -209,6 +209,16 @@ integer input results.
 - Ensure the VM translator bootstrap and OS startup agree on `Sys.init`.
 - Test startup with a small application and test the remaining services separately.
 
+**Implemented:** `examples/jack-os/Sys.jack` initializes Memory, Math, then
+Output before invoking `Main.main`; Array and String have no global initialization,
+and Keyboard has no initialization routine. It halts after the application
+returns, prints `ERR` and the error code before halting on `Sys.error`, and
+implements `wait` as a positive-duration busy loop (negative durations do nothing;
+the duration is not calibrated to milliseconds). The VM translator already
+bootstraps through `Sys.init`. Simulator tests cover startup, initialization,
+wait, and error halting using an Output stub to avoid screen-rendering cost. The
+tests have not been run.
+
 **Complete when:** Programs start through the OS entry point and the system
 functions behave as specified.
 

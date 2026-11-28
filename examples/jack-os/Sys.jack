@@ -1,0 +1,31 @@
+class Sys {
+    function void init() {
+        do Memory.init();
+        do Math.init();
+        do Output.init();
+        do Main.main();
+        do Sys.halt();
+        return;
+    }
+
+    function void halt() {
+        while (true) {
+        }
+        return;
+    }
+
+    function void error(int errorCode) {
+        do Output.printString("ERR");
+        do Output.printInt(errorCode);
+        do Output.println();
+        do Sys.halt();
+        return;
+    }
+
+    function void wait(int duration) {
+        while (duration > 0) {
+            let duration = duration - 1;
+        }
+        return;
+    }
+}

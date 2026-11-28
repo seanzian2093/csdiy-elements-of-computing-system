@@ -1,0 +1,35 @@
+// Record Sys output calls without running the slow screen renderer.
+class Output {
+    static int initCount, messageLength, firstCharacter, errorCode, lineCount;
+
+    function void init() {
+        let initCount = initCount + 1;
+        return;
+    }
+
+    function void printChar(char character) {
+        return;
+    }
+
+    function void printString(String value) {
+        let messageLength = value.length();
+        if (messageLength > 0) {
+            let firstCharacter = value.charAt(0);
+        }
+        return;
+    }
+
+    function void printInt(int value) {
+        let errorCode = value;
+        return;
+    }
+
+    function void println() {
+        let lineCount = lineCount + 1;
+        return;
+    }
+
+    function void backSpace() {
+        return;
+    }
+}

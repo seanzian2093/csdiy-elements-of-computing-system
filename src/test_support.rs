@@ -425,6 +425,57 @@ mod tests {
     }
 
     #[test]
+    fn runs_jack_sys_startup_and_wait() {
+        let jack_sources = [
+            include_str!("../examples/jack-os/tests/sys/Main.jack"),
+            include_str!("../examples/jack-os/Sys.jack"),
+            include_str!("../examples/jack-os/tests/sys/Output.jack"),
+            include_str!("../examples/jack-os/String.jack"),
+            include_str!("../examples/jack-os/Array.jack"),
+            include_str!("../examples/jack-os/Memory.jack"),
+            include_str!("../examples/jack-os/Math.jack"),
+        ];
+        let mut computer = JackTestComputer::from_jack_sources(&jack_sources, &[]).unwrap();
+
+        assert!(
+            computer.run_until_static_value(0, 2, 100000),
+            "Sys.init did not run Main.main after initialization"
+        );
+        computer.run_cycles(1000);
+
+        assert_eq!(computer.read_static(0), 2);
+        assert_eq!(computer.read_static(1), 1);
+        assert_eq!(computer.read_static(6), 2048);
+    }
+
+    #[test]
+    fn sys_error_prints_and_halts() {
+        let jack_sources = [
+            include_str!("../examples/jack-os/tests/sys/error/Main.jack"),
+            include_str!("../examples/jack-os/Sys.jack"),
+            include_str!("../examples/jack-os/tests/sys/Output.jack"),
+            include_str!("../examples/jack-os/String.jack"),
+            include_str!("../examples/jack-os/Array.jack"),
+            include_str!("../examples/jack-os/Memory.jack"),
+            include_str!("../examples/jack-os/Math.jack"),
+        ];
+        let mut computer = JackTestComputer::from_jack_sources(&jack_sources, &[]).unwrap();
+
+        assert!(
+            computer.run_until_static_nonzero(5, 100000),
+            "Sys.error did not print its error line"
+        );
+        computer.run_cycles(1000);
+
+        assert_eq!(computer.read_static(0), 1);
+        assert_eq!(computer.read_static(1), 1);
+        assert_eq!(computer.read_static(2), 3);
+        assert_eq!(computer.read_static(3), 69);
+        assert_eq!(computer.read_static(4), 17);
+        assert_eq!(computer.read_static(5), 1);
+    }
+
+    #[test]
     fn can_inspect_screen_pixels_and_inject_keyboard_events() {
         let mut computer = JackTestComputer::from_hack_assembly("@1\nD=A\n@SCREEN\nM=D").unwrap();
         computer.run_cycles(4);

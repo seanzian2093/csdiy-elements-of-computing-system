@@ -1,0 +1,10 @@
+class Main {
+    static int stage;
+
+    function void main() {
+        let stage = 1;
+        do Sys.error(17);
+        let stage = 2;
+        return;
+    }
+}
