@@ -1,0 +1,22 @@
+class Main {
+    static int stage, pressedValue, character, lineLength, lineCharacter, number;
+
+    function void main() {
+        var String line;
+
+        let stage = 1;
+        let pressedValue = Keyboard.keyPressed();
+        let character = Keyboard.readChar();
+
+        let stage = 2;
+        let line = Keyboard.readLine(null);
+        let lineLength = line.length();
+        let lineCharacter = line.charAt(0);
+        do line.dispose();
+
+        let stage = 3;
+        let number = Keyboard.readInt(null);
+        let stage = 4;
+        return;
+    }
+}

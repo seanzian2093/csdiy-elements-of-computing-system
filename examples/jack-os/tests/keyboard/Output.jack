@@ -1,0 +1,14 @@
+// Keep keyboard tests focused on input behavior rather than screen rendering.
+class Output {
+    function void printChar(char character) {
+        return;
+    }
+
+    function void printString(String value) {
+        return;
+    }
+
+    function void backSpace() {
+        return;
+    }
+}

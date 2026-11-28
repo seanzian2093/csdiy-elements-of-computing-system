@@ -188,6 +188,16 @@ output API.
 - Use simulator input hooks to test repeatable key sequences; avoid tests that wait
   indefinitely for physical input.
 
+**Implemented:** `examples/jack-os/Keyboard.jack` provides `keyPressed`,
+`readChar`, `readLine`, and `readInt`. Blocking reads wait for a key press and
+release; `readChar` echoes input, while `readLine` echoes accepted characters,
+supports backspace editing, and returns on Enter. Lines are limited to 80
+characters, and `readInt` returns zero for empty or malformed input through the
+String conversion behavior. A simulator test injects deterministic key events
+and checks character, edited-line, and integer input. It uses an Output stub to
+keep the test focused on input behavior rather than slow screen rendering. The
+test has not been run.
+
 **Complete when:** Automated tests can supply keys and verify character, line, and
 integer input results.
 

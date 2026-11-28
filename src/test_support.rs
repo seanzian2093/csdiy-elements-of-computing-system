@@ -69,6 +69,32 @@ impl JackTestComputer {
         false
     }
 
+    pub(crate) fn run_until_static_value(
+        &mut self,
+        index: usize,
+        value: u16,
+        max_cycles: usize,
+    ) -> bool {
+        if self.read_static(index) == value {
+            return true;
+        }
+
+        let mut remaining_cycles = max_cycles;
+        while remaining_cycles > 0 {
+            let cycles_to_run = if remaining_cycles < 100 {
+                remaining_cycles
+            } else {
+                100
+            };
+            self.run_cycles(cycles_to_run);
+            remaining_cycles -= cycles_to_run;
+            if self.read_static(index) == value {
+                return true;
+            }
+        }
+        false
+    }
+
     /// Reads a static variable by its symbol index in the assembler's RAM table.
     ///
     /// Static variables are assigned addresses starting at RAM[16]. Tests should
@@ -329,6 +355,73 @@ mod tests {
         assert!(computer.screen_pixel(10, 25));
         assert!(computer.screen_pixel(3, 60));
         assert!(computer.screen_pixel(27, 62));
+    }
+
+    #[test]
+    fn runs_jack_keyboard_input() {
+        let jack_sources = [
+            include_str!("../examples/jack-os/tests/keyboard/Main.jack"),
+            include_str!("../examples/jack-os/tests/keyboard/Sys.jack"),
+            include_str!("../examples/jack-os/Keyboard.jack"),
+            include_str!("../examples/jack-os/tests/keyboard/Output.jack"),
+            include_str!("../examples/jack-os/String.jack"),
+            include_str!("../examples/jack-os/Array.jack"),
+            include_str!("../examples/jack-os/Memory.jack"),
+            include_str!("../examples/jack-os/Math.jack"),
+        ];
+        let mut computer = JackTestComputer::from_jack_sources(&jack_sources, &[]).unwrap();
+
+        assert!(
+            computer.run_until_static_value(0, 1, 100000),
+            "Keyboard test did not reach readChar"
+        );
+        computer.press_key(67);
+        computer.run_cycles(1000);
+        computer.release_key();
+
+        assert!(
+            computer.run_until_static_value(0, 2, 100000),
+            "Keyboard test did not finish readChar"
+        );
+        // Leave each key released long enough for readKey to observe the key-up state.
+        computer.press_key(65);
+        computer.run_cycles(5000);
+        computer.release_key();
+        computer.run_cycles(1000);
+        computer.press_key(129);
+        computer.run_cycles(5000);
+        computer.release_key();
+        computer.run_cycles(1000);
+        computer.press_key(66);
+        computer.run_cycles(5000);
+        computer.release_key();
+        computer.run_cycles(1000);
+        computer.press_key(128);
+        computer.run_cycles(5000);
+        computer.release_key();
+
+        assert!(
+            computer.run_until_static_value(0, 3, 100000),
+            "Keyboard test did not finish readLine"
+        );
+        computer.press_key(55);
+        computer.run_cycles(5000);
+        computer.release_key();
+        computer.run_cycles(1000);
+        computer.press_key(128);
+        computer.run_cycles(5000);
+        computer.release_key();
+
+        assert!(
+            computer.run_until_static_nonzero(6, 100000),
+            "Keyboard test did not set its completion flag"
+        );
+
+        assert_eq!(computer.read_static(1), 67);
+        assert_eq!(computer.read_static(2), 67);
+        assert_eq!(computer.read_static(3), 1);
+        assert_eq!(computer.read_static(4), 66);
+        assert_eq!(computer.read_static(5), 7);
     }
 
     #[test]
