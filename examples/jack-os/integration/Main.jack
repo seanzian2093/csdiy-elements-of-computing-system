@@ -1,0 +1,26 @@
+class Main {
+    static int result, observedKey, finished, textLength;
+
+    function void main() {
+        var Array factors;
+        var String displayValue;
+
+        let factors = Array.new(2);
+        let factors[0] = 6;
+        let factors[1] = 7;
+        let result = Math.multiply(factors[0], factors[1]);
+        let observedKey = Keyboard.keyPressed();
+
+        let displayValue = String.new(5);
+        do displayValue.setInt(result);
+        let textLength = displayValue.length();
+
+        do Screen.setColor(true);
+        do Screen.drawPixel(result, 0);
+
+        do displayValue.dispose();
+        do factors.dispose();
+        let finished = 1;
+        return;
+    }
+}

@@ -230,6 +230,17 @@ functions behave as specified.
 - Run it through the compiler, VM translator, assembler, and simulator.
 - Add regression tests for any issues found during integration.
 
+**Implemented:** `examples/jack-os/integration/Main.jack` allocates an Array,
+multiplies its values, formats the result as a String, draws a screen marker at
+the result's horizontal position, and reads a simulator-injected key through
+Keyboard. Its test includes production Sys plus Memory, Array, Math, String,
+Screen, and Keyboard. It uses the small Output stub from the Sys tests:
+including the full Output renderer would make this combined program exceed Hack's
+15-bit instruction address space. The real Output implementation is exercised
+separately by its focused test. The integration test checks the result, key code,
+string length, and screen pixels after running the full
+compile/translate/assemble/simulate pipeline. The test has not been run.
+
 **Complete when:** The OS classes compile together, all referenced VM functions are
 available, and representative applications execute correctly in the simulator.
 

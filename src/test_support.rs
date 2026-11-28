@@ -476,6 +476,37 @@ mod tests {
     }
 
     #[test]
+    fn runs_jack_os_integration() {
+        let jack_sources = [
+            include_str!("../examples/jack-os/integration/Main.jack"),
+            include_str!("../examples/jack-os/Sys.jack"),
+            include_str!("../examples/jack-os/Memory.jack"),
+            include_str!("../examples/jack-os/Array.jack"),
+            include_str!("../examples/jack-os/Math.jack"),
+            include_str!("../examples/jack-os/String.jack"),
+            include_str!("../examples/jack-os/Screen.jack"),
+            include_str!("../examples/jack-os/tests/sys/Output.jack"),
+            include_str!("../examples/jack-os/Keyboard.jack"),
+        ];
+        let mut computer = JackTestComputer::from_jack_sources(&jack_sources, &[]).unwrap();
+        computer.press_key(65);
+
+        assert!(
+            computer.run_until_static_nonzero(3, 1000000),
+            "Jack OS integration program did not finish"
+        );
+        computer.release_key();
+
+        assert_eq!(computer.read_static(0), 42);
+        assert_eq!(computer.read_static(1), 65);
+        assert_eq!(computer.read_static(2), 2);
+        assert_eq!(computer.read_static(3), 1);
+        assert!(!computer.screen_pixel(41, 0));
+        assert!(computer.screen_pixel(42, 0));
+        assert!(!computer.screen_pixel(43, 0));
+    }
+
+    #[test]
     fn can_inspect_screen_pixels_and_inject_keyboard_events() {
         let mut computer = JackTestComputer::from_hack_assembly("@1\nD=A\n@SCREEN\nM=D").unwrap();
         computer.run_cycles(4);
