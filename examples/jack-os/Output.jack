@@ -1,0 +1,397 @@
+class Output {
+    static int cursorRow, cursorColumn;
+
+    function void init() {
+        let cursorRow = 0;
+        let cursorColumn = 0;
+        do Screen.setColor(true);
+        return;
+    }
+
+    function void moveCursor(int row, int column) {
+        if (row < 0) {
+            return;
+        }
+        if (row > 22) {
+            return;
+        }
+        if (column < 0) {
+            return;
+        }
+        if (column > 63) {
+            return;
+        }
+
+        let cursorRow = row;
+        let cursorColumn = column;
+        return;
+    }
+
+    function void printChar(char character) {
+        var int glyph, x, y;
+
+        if (character = 10) {
+            do Output.println();
+            return;
+        }
+        if (character = String.newLine()) {
+            do Output.println();
+            return;
+        }
+        if (character = String.backSpace()) {
+            do Output.backSpace();
+            return;
+        }
+
+        if ((character > 96) & (character < 123)) {
+            let character = character - 32;
+        }
+
+        let x = Output.cursorPixelX();
+        let y = Output.cursorPixelY();
+        let glyph = Output.glyphFor(character);
+        do Output.clearGlyph(x, y);
+        do Output.drawGlyph(glyph, x, y);
+        do Output.advanceCursor();
+        return;
+    }
+
+    function void printString(String value) {
+        var int index, length;
+
+        let index = 0;
+        let length = value.length();
+        while (index < length) {
+            do Output.printChar(value.charAt(index));
+            let index = index + 1;
+        }
+        return;
+    }
+
+    function void printInt(int value) {
+        var String valueString;
+
+        let valueString = String.new(6);
+        do valueString.setInt(value);
+        do Output.printString(valueString);
+        do valueString.dispose();
+        return;
+    }
+
+    function void println() {
+        let cursorColumn = 0;
+        let cursorRow = cursorRow + 1;
+        if (cursorRow = 23) {
+            do Screen.clearScreen();
+            let cursorRow = 0;
+        }
+        return;
+    }
+
+    function void backSpace() {
+        var int x, y;
+
+        if (cursorColumn > 0) {
+            let cursorColumn = cursorColumn - 1;
+        } else {
+            if (cursorRow > 0) {
+                let cursorRow = cursorRow - 1;
+                let cursorColumn = 63;
+            } else {
+                return;
+            }
+        }
+
+        let x = Output.cursorPixelX();
+        let y = Output.cursorPixelY();
+        do Output.clearGlyph(x, y);
+        return;
+    }
+
+    function void advanceCursor() {
+        let cursorColumn = cursorColumn + 1;
+        if (cursorColumn = 64) {
+            let cursorColumn = 0;
+            let cursorRow = cursorRow + 1;
+        }
+        if (cursorRow = 23) {
+            do Screen.clearScreen();
+            let cursorRow = 0;
+        }
+        return;
+    }
+
+    function int cursorPixelX() {
+        var int x;
+
+        let x = cursorColumn;
+        let x = x + x;
+        let x = x + x;
+        let x = x + x;
+        return x + 2;
+    }
+
+    function int cursorPixelY() {
+        var int y, twiceRow;
+
+        let y = cursorRow;
+        let twiceRow = y + y;
+        let y = y + y;
+        let y = y + y;
+        let y = y + y;
+        let y = y + twiceRow;
+        let y = y + cursorRow;
+        return y + 3;
+    }
+
+    function void clearGlyph(int x, int y) {
+        var int row, column;
+
+        do Screen.setColor(false);
+        let row = 0;
+        while (row < 5) {
+            let column = 0;
+            while (column < 3) {
+                do Screen.drawPixel(x + column, y + row);
+                let column = column + 1;
+            }
+            let row = row + 1;
+        }
+        do Screen.setColor(true);
+        return;
+    }
+
+    function void drawGlyph(int glyph, int x, int y) {
+        var int row, column, mask;
+
+        let mask = 1;
+        let row = 4;
+        while (row > -1) {
+            let column = 2;
+            while (column > -1) {
+                if ((glyph & mask) > 0) {
+                    do Screen.drawPixel(x + column, y + row);
+                }
+                let mask = mask + mask;
+                let column = column - 1;
+            }
+            let row = row - 1;
+        }
+        return;
+    }
+
+    function int glyphFor(char character) {
+        var int glyph;
+
+        // Each 15-bit value stores a 3-by-5 glyph, bottom-right pixel in bit zero.
+        let glyph = 25218;
+        if (character = 32) {
+            let glyph = 0;
+        }
+        if (character = 33) {
+            let glyph = 9346;
+        }
+        if (character = 44) {
+            let glyph = 20;
+        }
+        if (character = 45) {
+            let glyph = 448;
+        }
+        if (character = 46) {
+            let glyph = 2;
+        }
+        if (character = 47) {
+            let glyph = 4772;
+        }
+        if (character = 48) {
+            let glyph = 31599;
+        }
+        if (character = 49) {
+            let glyph = 11415;
+        }
+        if (character = 50) {
+            let glyph = 29671;
+        }
+        if (character = 51) {
+            let glyph = 29647;
+        }
+        if (character = 52) {
+            let glyph = 23497;
+        }
+        if (character = 53) {
+            let glyph = 31183;
+        }
+        if (character = 54) {
+            let glyph = 31215;
+        }
+        if (character = 55) {
+            let glyph = 29330;
+        }
+        if (character = 56) {
+            let glyph = 31727;
+        }
+        if (character = 57) {
+            let glyph = 31695;
+        }
+        if (character = 58) {
+            let glyph = 1040;
+        }
+        if (character = 63) {
+            let glyph = 25218;
+        }
+        if (character = 65) {
+            let glyph = 11245;
+        }
+        if (character = 66) {
+            let glyph = 27566;
+        }
+        if (character = 67) {
+            let glyph = 14627;
+        }
+        if (character = 68) {
+            let glyph = 27502;
+        }
+        if (character = 69) {
+            let glyph = 31143;
+        }
+        if (character = 70) {
+            let glyph = 31140;
+        }
+        if (character = 71) {
+            let glyph = 14699;
+        }
+        if (character = 72) {
+            let glyph = 23533;
+        }
+        if (character = 73) {
+            let glyph = 29847;
+        }
+        if (character = 74) {
+            let glyph = 4714;
+        }
+        if (character = 75) {
+            let glyph = 23469;
+        }
+        if (character = 76) {
+            let glyph = 18727;
+        }
+        if (character = 77) {
+            let glyph = 24557;
+        }
+        if (character = 78) {
+            let glyph = 24573;
+        }
+        if (character = 79) {
+            let glyph = 11114;
+        }
+        if (character = 80) {
+            let glyph = 27556;
+        }
+        if (character = 81) {
+            let glyph = 11131;
+        }
+        if (character = 82) {
+            let glyph = 27565;
+        }
+        if (character = 83) {
+            let glyph = 14478;
+        }
+        if (character = 84) {
+            let glyph = 29842;
+        }
+        if (character = 85) {
+            let glyph = 23407;
+        }
+        if (character = 86) {
+            let glyph = 23402;
+        }
+        if (character = 87) {
+            let glyph = 23549;
+        }
+        if (character = 88) {
+            let glyph = 23213;
+        }
+        if (character = 89) {
+            let glyph = 23186;
+        }
+        if (character = 90) {
+            let glyph = 29351;
+        }
+        if (character = 43) {
+            let glyph = 1488;
+        }
+        if (character = 34) {
+            let glyph = 23040;
+        }
+        if (character = 35) {
+            let glyph = 24445;
+        }
+        if (character = 36) {
+            let glyph = 15603;
+        }
+        if (character = 37) {
+            let glyph = 21157;
+        }
+        if (character = 38) {
+            let glyph = 10923;
+        }
+        if (character = 39) {
+            let glyph = 9216;
+        }
+        if (character = 40) {
+            let glyph = 5265;
+        }
+        if (character = 41) {
+            let glyph = 17556;
+        }
+        if (character = 42) {
+            let glyph = 2728;
+        }
+        if (character = 59) {
+            let glyph = 1044;
+        }
+        if (character = 60) {
+            let glyph = 5393;
+        }
+        if (character = 61) {
+            let glyph = 3640;
+        }
+        if (character = 62) {
+            let glyph = 17492;
+        }
+        if (character = 64) {
+            let glyph = 11235;
+        }
+        if (character = 91) {
+            let glyph = 13459;
+        }
+        if (character = 92) {
+            let glyph = 18569;
+        }
+        if (character = 93) {
+            let glyph = 25750;
+        }
+        if (character = 94) {
+            let glyph = 10752;
+        }
+        if (character = 95) {
+            let glyph = 7;
+        }
+        if (character = 96) {
+            let glyph = 17408;
+        }
+        if (character = 123) {
+            let glyph = 5521;
+        }
+        if (character = 124) {
+            let glyph = 9362;
+        }
+        if (character = 125) {
+            let glyph = 17620;
+        }
+        if (character = 126) {
+            let glyph = 1344;
+        }
+        return glyph;
+    }
+}

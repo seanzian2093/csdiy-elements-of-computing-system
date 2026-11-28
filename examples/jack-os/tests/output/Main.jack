@@ -1,0 +1,26 @@
+class Main {
+    function void main() {
+        var String text;
+
+        do Output.init();
+        do Output.printChar(65);
+        do Output.moveCursor(0, 63);
+        do Output.printChar(49);
+        do Output.moveCursor(23, 0);
+        do Output.printChar(33);
+        do Output.backSpace();
+
+        do Output.println();
+        let text = String.new(2);
+        do text.appendChar(79);
+        do text.appendChar(75);
+        do Output.printString(text);
+        do text.dispose();
+
+        do Output.moveCursor(5, 0);
+        do Output.printInt(-12);
+        do Output.moveCursor(-1, 0);
+        do Output.printChar(46);
+        return;
+    }
+}

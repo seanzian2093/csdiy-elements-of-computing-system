@@ -167,6 +167,15 @@ simulator.
 - Draw characters using a clearly defined bitmap representation and screen routines.
 - Test cursor boundaries, line wrapping, clearing, and representative characters.
 
+**Implemented:** `examples/jack-os/Output.jack` provides cursor movement,
+character, string, and integer printing, newline, and backspace. It uses a
+readable 3-by-5 bitmap font for printable ASCII; lowercase letters display as
+uppercase. Text occupies a 64-column by 23-row grid of 8-by-11-pixel cells.
+Invalid cursor positions are ignored, backspace erases the prior glyph, and
+advancing past the last row clears the screen and returns to the top. A simulator
+test covers glyph pixels, cursor wrapping and bounds, string/integer printing, and
+backspace clearing. The test has not been run.
+
 **Complete when:** Programs can render and update readable text through the Jack
 output API.
 

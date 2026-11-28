@@ -21,7 +21,7 @@ class Screen {
     }
 
     function void drawPixel(int x, int y) {
-        var int rowOffset, wordColumn, bitIndex, maskIndex;
+        var int rowOffset, wordColumn, bitIndex;
         var int wordAddress, mask, word;
 
         if (x < 0) {
@@ -45,19 +45,50 @@ class Screen {
         let rowOffset = rowOffset + rowOffset;
         let rowOffset = rowOffset + rowOffset;
 
+        // Subtract pixel groups from largest to smallest to find the screen word.
         let wordColumn = 0;
         let bitIndex = x;
-        while (bitIndex > 15) {
+        if (bitIndex > 255) {
+            let bitIndex = bitIndex - 256;
+            let wordColumn = wordColumn + 16;
+        }
+        if (bitIndex > 127) {
+            let bitIndex = bitIndex - 128;
+            let wordColumn = wordColumn + 8;
+        }
+        if (bitIndex > 63) {
+            let bitIndex = bitIndex - 64;
+            let wordColumn = wordColumn + 4;
+        }
+        if (bitIndex > 31) {
+            let bitIndex = bitIndex - 32;
+            let wordColumn = wordColumn + 2;
+        }
+        if (bitIndex > 15) {
             let bitIndex = bitIndex - 16;
             let wordColumn = wordColumn + 1;
         }
 
         let wordAddress = 16384 + rowOffset + wordColumn;
         let mask = 1;
-        let maskIndex = 0;
-        while (maskIndex < bitIndex) {
+        if (bitIndex > 7) {
+            let mask = 256;
+            let bitIndex = bitIndex - 8;
+        }
+        if (bitIndex > 3) {
             let mask = mask + mask;
-            let maskIndex = maskIndex + 1;
+            let mask = mask + mask;
+            let mask = mask + mask;
+            let mask = mask + mask;
+            let bitIndex = bitIndex - 4;
+        }
+        if (bitIndex > 1) {
+            let mask = mask + mask;
+            let mask = mask + mask;
+            let bitIndex = bitIndex - 2;
+        }
+        if (bitIndex > 0) {
+            let mask = mask + mask;
         }
 
         let word = Memory.peek(wordAddress);

@@ -303,6 +303,35 @@ mod tests {
     }
 
     #[test]
+    fn runs_jack_output_operations() {
+        let jack_sources = [
+            include_str!("../examples/jack-os/tests/output/Main.jack"),
+            include_str!("../examples/jack-os/tests/screen/Sys.jack"),
+            include_str!("../examples/jack-os/Output.jack"),
+            include_str!("../examples/jack-os/String.jack"),
+            include_str!("../examples/jack-os/Array.jack"),
+            include_str!("../examples/jack-os/Memory.jack"),
+            include_str!("../examples/jack-os/Math.jack"),
+            include_str!("../examples/jack-os/Screen.jack"),
+        ];
+        let mut computer = JackTestComputer::from_jack_sources(&jack_sources, &[]).unwrap();
+
+        assert!(
+            // 420.26s
+            computer.run_until_static_nonzero(0, 1000000),
+            "Output test did not set its completion flag"
+        );
+
+        assert!(computer.screen_pixel(3, 3));
+        assert!(computer.screen_pixel(507, 3));
+        assert!(!computer.screen_pixel(3, 14));
+        assert!(computer.screen_pixel(3, 25));
+        assert!(computer.screen_pixel(10, 25));
+        assert!(computer.screen_pixel(3, 60));
+        assert!(computer.screen_pixel(27, 62));
+    }
+
+    #[test]
     fn can_inspect_screen_pixels_and_inject_keyboard_events() {
         let mut computer = JackTestComputer::from_hack_assembly("@1\nD=A\n@SCREEN\nM=D").unwrap();
         computer.run_cycles(4);
