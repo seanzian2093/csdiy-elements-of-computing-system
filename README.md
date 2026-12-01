@@ -27,7 +27,7 @@ Gates are implemented in `gate.rs`
 
 ## Chapter 3 - Sequential Logic
 
-Chips are implemented in `sequentials.rs`
+Sequential chips are implemented in `sequentials.rs`
 
 ## Chapter 4 - Machine Language
 
@@ -35,7 +35,7 @@ Nothing is implemented in `machine_language.rs`, just documentation.
 
 ## Chapter 5 - Computer
 
-Chips are implemented in `computer.rs`
+Computer related chips are implemented in `computer.rs`
 
 ## Chapter 6 - Assembler
 
@@ -43,7 +43,11 @@ Assembler is implemented in `assembler.rs`
 
 ## Chapter 7 & 8 - Virtual Machine
 
+Translator is implemented in `virtual_machine.rs` and folder `virtual_machine`.
+
 ## Chapter 9 - Jack Language
+
+Jack language related modules is in `jack_language.rs` and folder `jack_language`.
 
 ## Run a Hack assembly program
 
