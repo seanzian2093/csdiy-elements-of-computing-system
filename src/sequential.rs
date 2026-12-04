@@ -733,7 +733,7 @@ mod tests {
     fn test_address<const ADDRESS_BITS: usize>(index: usize) -> [Bit; ADDRESS_BITS] {
         let mut remaining = index;
         std::array::from_fn(|_| {
-            let bit = remaining % 2 != 0;
+            let bit = !remaining.is_multiple_of(2);
             remaining /= 2;
             bit
         })

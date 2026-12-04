@@ -840,7 +840,7 @@ mod tests {
         screen.set_pixel(17, 3, true);
 
         assert!(screen.get_pixel(17, 3));
-        assert_eq!(screen.read(test_address(3 * 32 + 1))[17 % WORD_SIZE], true);
+        assert!(screen.read(test_address(3 * 32 + 1))[17 % WORD_SIZE]);
     }
 
     #[test]
